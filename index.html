@@ -2,1684 +2,698 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#f7b900">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5b400">
 <title>SAYONA PSS</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-:root {
-  --gold: #f5b900;
-  --gold-dark: #d99b00;
-  --black: #171717;
-  --white: #ffffff;
-  --bg: #f2f2f2;
-  --text: #292929;
-  --muted: #777;
-  --border: #e6e1d7;
-  --green: #159b61;
-  --red: #d64b4b;
-}
-
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  font-family: Arial, Helvetica, sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  padding-bottom: 85px;
-}
-
-button, input, select {
-  font-family: inherit;
-}
-
-button {
-  cursor: pointer;
-}
-
-.hidden {
-  display: none !important;
-}
-
-/* AUTHENTIFICATION */
-
-#authPage {
-  min-height: 100vh;
-  background: linear-gradient(145deg, #111, #353020);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 22px;
-}
-
-.auth-box {
-  width: 100%;
-  max-width: 430px;
-  background: white;
-  padding: 28px 22px;
-  border-radius: 18px;
-}
-
-.logo {
-  text-align: center;
-  font-size: 30px;
-  font-weight: 900;
-  color: var(--gold-dark);
-  margin-bottom: 8px;
-}
-
-.auth-subtitle {
-  text-align: center;
-  color: #777;
-  margin-bottom: 25px;
-}
-
-.auth-box h2 {
-  margin-bottom: 18px;
-}
-
-.field {
-  margin-bottom: 14px;
-}
-
-.field label {
-  display: block;
-  margin-bottom: 7px;
-  font-size: 14px;
-  font-weight: bold;
-}
-
-.field input,
-.field select {
-  width: 100%;
-  padding: 14px;
-  border: 1px solid #ddd;
-  border-radius: 9px;
-  font-size: 15px;
-  background: white;
-}
-
-.gold-btn {
-  width: 100%;
-  border: 2px solid #222;
-  background: var(--gold);
-  color: #171717;
-  padding: 14px;
-  border-radius: 10px;
-  font-size: 17px;
-  font-weight: bold;
-  box-shadow: 0 4px 0 #222;
-}
-
-.gold-btn:active {
-  transform: translateY(3px);
-  box-shadow: none;
-}
-
-.auth-switch {
-  text-align: center;
-  margin-top: 22px;
-  color: #555;
-}
-
-.auth-switch span {
-  color: #b47b00;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-/* APPLICATION */
-
-#app {
-  max-width: 760px;
-  margin: auto;
-  min-height: 100vh;
-  background: white;
-}
-
-.top-header {
-  background: #171717;
-  color: white;
-  padding: 17px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.top-header strong {
-  color: var(--gold);
-  font-size: 22px;
-}
-
-.top-header small {
-  color: #ddd;
-}
-
-.page {
-  display: none;
-  padding: 15px;
-  min-height: 80vh;
-}
-
-.page.active {
-  display: block;
-}
-
-.section-title {
-  font-size: 21px;
-  font-weight: bold;
-  margin: 10px 0 17px;
-}
-
-.card {
-  background: white;
-  border-radius: 12px;
-  padding: 16px;
-  margin-bottom: 15px;
-  border: 1px solid #eee;
-  box-shadow: 0 2px 7px rgba(0,0,0,.04);
-}
-
-/* ACCUEIL */
-
-.welcome-banner {
-  background: linear-gradient(130deg, #151515, #514018);
-  color: white;
-  border-radius: 15px;
-  padding: 24px 18px;
-  margin-bottom: 17px;
-}
-
-.welcome-banner h2 {
-  color: var(--gold);
-  margin-bottom: 9px;
-}
-
-.welcome-banner p {
-  color: #eee;
-  line-height: 1.5;
-}
-
-.wallet-card {
-  background: linear-gradient(130deg, #f9c52b, #e5a500);
-  border-radius: 14px;
-  padding: 20px;
-  color: #171717;
-  margin-bottom: 15px;
-}
-
-.wallet-card small {
-  font-size: 14px;
-}
-
-.wallet-amount {
-  font-size: 29px;
-  font-weight: bold;
-  margin-top: 10px;
-}
-
-.quick-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-  margin-bottom: 18px;
-}
-
-.quick-item {
-  padding: 17px 10px;
-  text-align: center;
-  background: #fff9e8;
-  border-radius: 12px;
-  border: 1px solid #f1dfaa;
-  font-weight: bold;
-}
-
-.quick-item span {
-  display: block;
-  font-size: 25px;
-  margin-bottom: 8px;
-}
-
-/* BOUTIQUE */
-
-.vip-card {
-  background: white;
-  border-radius: 12px;
-  padding: 15px;
-  margin-bottom: 15px;
-  box-shadow: 0 2px 8px rgba(0,0,0,.07);
-  display: grid;
-  grid-template-columns: 1fr 125px;
-  gap: 12px;
-}
-
-.vip-card h3 {
-  font-size: 19px;
-  margin-bottom: 9px;
-}
-
-.vip-code {
-  color: #777;
-  margin-bottom: 15px;
-}
-
-.vip-line {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  margin: 12px 0;
-  font-size: 14px;
-}
-
-.vip-price {
-  color: var(--red);
-  font-weight: bold;
-}
-
-.vip-image {
-  width: 100%;
-  height: 125px;
-  object-fit: contain;
-  border-radius: 7px;
-  background: #f5f5f5;
-}
-
-.vip-action {
-  grid-column: 1 / -1;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.vip-action button {
-  width: 150px;
-  border: 2px solid #222;
-  background: var(--gold);
-  padding: 11px;
-  font-size: 17px;
-  border-radius: 5px;
-  box-shadow: 0 3px 0 #222;
-}
-
-/* EQUIPE */
-
-.team-hero {
-  position: relative;
-  overflow: hidden;
-  border-radius: 15px 15px 0 0;
-  height: 245px;
-  background: #ddd;
-}
-
-.team-hero img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.team-hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(transparent 45%, rgba(0,0,0,.55));
-}
-
-.team-hero-title {
-  position: absolute;
-  z-index: 2;
-  bottom: 18px;
-  left: 17px;
-  color: var(--gold);
-  font-size: 29px;
-  font-weight: bold;
-}
-
-.invite-card {
-  background: #ededed;
-  padding: 20px;
-  border-radius: 0 0 15px 15px;
-  margin-bottom: 15px;
-}
-
-.invite-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 15px;
-}
-
-.invite-heading strong {
-  color: #d99b00;
-  font-size: 21px;
-}
-
-.invite-heading a {
-  color: #c94d4d;
-  font-weight: bold;
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.invite-description {
-  line-height: 1.6;
-  margin-bottom: 18px;
-}
-
-.invite-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.invite-label {
-  color: #d99b00;
-  margin-bottom: 10px;
-  font-size: 16px;
-}
-
-.invite-value {
-  font-size: 22px;
-  margin-bottom: 13px;
-  overflow-wrap: anywhere;
-}
-
-.copy-btn {
-  width: 100%;
-  background: var(--gold);
-  border: 2px solid #222;
-  border-radius: 9px;
-  padding: 13px 5px;
-  font-size: 16px;
-  box-shadow: 0 4px 0 #222;
-}
-
-.team-stats-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-  margin: 15px 0;
-}
-
-.team-stat {
-  position: relative;
-  min-height: 130px;
-  background: linear-gradient(135deg, #777, #444);
-  color: white;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border-radius: 4px;
-  overflow: hidden;
-  text-align: center;
-}
-
-.team-stat strong {
-  font-size: 27px;
-  margin-bottom: 10px;
-}
-
-.team-stat span {
-  font-size: 14px;
-}
-
-.team-stat-bottom {
-  text-align: center;
-  padding: 14px 5px;
-  min-height: 105px;
-}
-
-.team-stat-bottom strong {
-  display: block;
-  font-size: 22px;
-  margin-bottom: 12px;
-}
-
-.team-stat-bottom span {
-  color: #777;
-  font-size: 13px;
-}
-
-/* COMMISSIONS */
-
-.level-card {
-  display: grid;
-  grid-template-columns: 65px 1fr 1fr 1fr;
-  align-items: center;
-  gap: 5px;
-  padding: 23px 5px;
-  border-bottom: 1px solid #ddd;
-  text-align: center;
-}
-
-.level-name {
-  color: #d99b00;
-  font-size: 21px;
-  text-align: left;
-}
-
-.level-number {
-  font-size: 23px;
-  margin-bottom: 8px;
-}
-
-.level-label {
-  font-size: 12px;
-  color: #555;
-}
-
-.level-reward {
-  font-size: 15px;
-}
-
-/* PROFIL ET FORMULAIRES */
-
-.form-card h3 {
-  margin-bottom: 17px;
-}
-
-.form-card input,
-.form-card select {
-  width: 100%;
-  padding: 13px;
-  margin: 8px 0 15px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  font-size: 15px;
-}
-
-.form-card label {
-  font-size: 14px;
-  font-weight: bold;
-}
-
-.info-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 12px 0;
-  border-bottom: 1px solid #eee;
-}
-
-.status {
-  padding: 4px 8px;
-  border-radius: 6px;
-  font-size: 12px;
-  background: #fff0c5;
-}
-
-/* NAVIGATION BASSE */
-
-.bottom-nav {
-  position: fixed;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100%;
-  max-width: 760px;
-  height: 76px;
-  background: white;
-  border-top: 1px solid #ddd;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  z-index: 50;
-}
-
-.nav-item {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 5px;
-  color: #dca900;
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.nav-item .icon {
-  font-size: 25px;
-}
-
-.nav-item.active {
-  color: #f0ae00;
-  font-weight: bold;
-}
-
-/* ALERTES */
-
-.notice {
-  padding: 12px;
-  border-radius: 8px;
-  background: #fff4d4;
-  color: #6b5100;
-  margin-bottom: 13px;
-  font-size: 14px;
-}
-
-.empty {
-  text-align: center;
-  padding: 25px;
-  color: #888;
-}
-
-@media(max-width:380px) {
-  .vip-card {
-    grid-template-columns: 1fr 100px;
-  }
-
-  .level-card {
-    grid-template-columns: 48px 1fr 1fr 1fr;
-  }
-
-  .level-number {
-    font-size: 19px;
-  }
-
-  .invite-card {
-    padding: 13px;
-  }
-
-  .invite-value {
-    font-size: 17px;
-  }
+:root{--g:#f5b400;--dark:#171717;--bg:#f3f3f3;--muted:#777}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#171717;font-family:Arial,sans-serif;padding-bottom:82px}
+button,input,select{font:inherit}
+.hidden{display:none!important}
+.top{background:var(--dark);color:white;padding:16px;display:flex;justify-content:space-between;position:sticky;top:0;z-index:4}
+.brand{font-weight:900;font-size:21px;letter-spacing:1px}
+.brand b{color:var(--g)}
+.pill{border:1px solid #806000;border-radius:20px;padding:6px 10px;color:var(--g);font-size:12px}
+main{max-width:720px;margin:auto;padding:14px}
+.page{display:none}
+.page.active{display:block}
+.card{background:white;border-radius:14px;padding:16px;margin-bottom:13px;box-shadow:0 2px 8px #00000008}
+.title{font-size:21px;font-weight:800;margin:7px 0 15px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.stat{background:white;border-radius:11px;padding:17px 8px;text-align:center}
+.stat strong{display:block;font-size:22px;margin-bottom:7px}
+.stat span{font-size:13px;color:#666}
+.btn{background:var(--g);color:#171717;border:0;border-radius:9px;padding:13px;font-weight:bold;width:100%;box-shadow:0 3px 0 #292929}
+.btn.dark{background:#171717;color:var(--g);box-shadow:none}
+.btn.outline{background:#fff;border:1px solid var(--g);box-shadow:none}
+label{font-size:13px;font-weight:bold;color:#555}
+input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin:6px 0 12px}
+.notice{background:#fff5d4;color:#705400;padding:11px;border-radius:8px;font-size:13px;margin:10px 0}
+.teamhero{padding:0;overflow:hidden;background:#e9e9e9}
+.teamhero img{width:100%;height:205px;object-fit:cover;display:block}
+.teamcontent{padding:16px}
+.teamcontent h1{font-weight:500;color:#df9d13;font-size:29px;margin:0 0 23px}
+.sharehead{display:flex;justify-content:space-between;align-items:center;color:#d99b00;font-size:19px;gap:8px}
+.sharehead a{font-size:13px;color:#c44b4b;text-decoration:none}
+.invites{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.caption{color:#d99b00;font-size:15px;margin-bottom:8px}
+.value{font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:11px}
+.invites .btn{padding:12px 5px}
+.photostats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.photostat{height:120px;background:linear-gradient(#0007,#0007),url('https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=700') center/cover;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.photostat strong{font-size:25px;font-weight:500}
+.photostat span{margin-top:8px}
+.totals{display:grid;grid-template-columns:1fr 1fr;text-align:center;padding:16px 0;gap:8px}
+.totals strong{display:block;font-size:21px;color:#666;margin-bottom:7px}
+.levels .level{display:grid;grid-template-columns:1fr 1fr;text-align:center;align-items:center;padding:25px 0;border-bottom:1px solid #ddd}
+.level:last-child{border:0}
+.level .lv{text-align:left;color:#d99b00;font-size:20px}
+.level strong{font-size:23px;font-weight:500}
+.level span{display:block;font-size:13px;color:#555;margin-top:7px}
+.product{display:grid;grid-template-columns:1fr 115px;gap:10px;align-items:center}
+.product h3{font-size:20px;font-weight:500;margin:0 0 8px}
+.product p{font-size:14px;margin:8px 0}
+.product .price{color:#c75b5b;font-size:17px}
+.product img{width:100%;height:125px;object-fit:contain;background:#f2f2f2}
+.badge{display:inline-block;background:#eee;border-radius:20px;padding:6px 12px;font-size:13px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #eee;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 4px;z-index:8}
+.nav{border:0;background:none;color:#dca900;font-size:13px;padding:4px}
+.nav i{display:block;font-style:normal;font-size:26px;margin-bottom:3px}
+.nav.active{font-weight:bold}
+.empty{text-align:center;color:#888;padding:22px 8px}
+.auth{max-width:440px;margin:35px auto;padding:15px}
+.logo{text-align:center;font-size:29px;font-weight:900;margin:25px}
+.logo b{color:var(--g)}
+.switch{text-align:center;color:#777;font-size:14px;margin-top:14px}
+.switch a{color:#b78300;font-weight:bold;text-decoration:none}
+.item{padding:12px 0;border-bottom:1px solid #eee}
+.item:last-child{border:0}
+@media(max-width:380px){
+.teamcontent h1{font-size:25px}
+.value{font-size:18px}
+.product{grid-template-columns:1fr 95px}
 }
 </style>
 </head>
 
 <body>
 
-<!-- CONNEXION / INSCRIPTION -->
+<div id="authScreen" class="auth">
+ <div class="logo">SAYONA <b>PSS</b></div>
+ <div class="card">
+ <h2 id="authTitle">Créer un compte</h2>
 
-<section id="authPage">
-  <div class="auth-box">
-    <div class="logo">SAYONA PSS</div>
-    <p class="auth-subtitle">Votre espace personnel</p>
+ <div id="signupFields">
+ <label>Nom complet</label>
+ <input id="fullName" placeholder="Votre nom complet">
+ <label>Code de parrainage (facultatif)</label>
+ <input id="refCode" placeholder="Code d'invitation">
+ </div>
 
-    <div id="loginForm">
-      <h2>Connexion</h2>
+ <label>Téléphone (+243)</label>
+ <input id="phone" type="tel" placeholder="+243...">
 
-      <div class="field">
-        <label>Numéro de téléphone</label>
-        <input id="loginPhone" type="tel" placeholder="+243...">
-      </div>
+ <label>Mot de passe</label>
+ <input id="password" type="password" placeholder="Mot de passe">
 
-      <div class="field">
-        <label>Mot de passe</label>
-        <input id="loginPassword" type="password" placeholder="Votre mot de passe">
-      </div>
+ <button class="btn" id="authButton" onclick="submitAuth()">Créer mon compte</button>
 
-      <button class="gold-btn" onclick="login()">Se connecter</button>
+ <div class="switch">
+ <span id="switchText">Vous avez déjà un compte ?</span>
+ <a href="#" id="switchLink" onclick="toggleAuth();return false">Se connecter</a>
+ </div>
 
-      <p class="auth-switch">
-        Pas encore de compte ?
-        <span onclick="showSignup()">Créer un compte</span>
-      </p>
-    </div>
+ <p id="authMessage" class="small muted"></p>
+ </div>
+</div>
 
-    <div id="signupForm" class="hidden">
-      <h2>Créer un compte</h2>
+<div id="appScreen" class="hidden">
 
-      <div class="field">
-        <label>Nom complet</label>
-        <input id="signupName" type="text" placeholder="Votre nom complet">
-      </div>
-
-      <div class="field">
-        <label>Téléphone</label>
-        <input id="signupPhone" type="tel" placeholder="+243...">
-      </div>
-
-      <div class="field">
-        <label>Mot de passe</label>
-        <input id="signupPassword" type="password" placeholder="Mot de passe">
-      </div>
-
-      <div class="field">
-        <label>Confirmer le mot de passe</label>
-        <input id="signupConfirm" type="password" placeholder="Confirmer">
-      </div>
-
-      <div class="field">
-        <label>Code de parrainage (facultatif)</label>
-        <input id="signupReferral" type="text" placeholder="Code invitation">
-      </div>
-
-      <button class="gold-btn" onclick="signup()">Créer mon compte</button>
-
-      <p class="auth-switch">
-        Déjà inscrit ?
-        <span onclick="showLogin()">Se connecter</span>
-      </p>
-    </div>
-  </div>
-</section>
-
-
-<!-- APPLICATION -->
-
-<div id="app" class="hidden">
-
-<header class="top-header">
-  <strong>SAYONA PSS</strong>
-  <small id="headerUser">Mon espace</small>
+<header class="top">
+ <div class="brand">SAYONA <b>PSS</b></div>
+ <div class="pill" id="userPhone">Espace membre</div>
 </header>
 
-
-<!-- ACCUEIL -->
+<main>
 
 <section id="homePage" class="page active">
+ <div class="card">
+ <div class="muted small">Bienvenue</div>
+ <h2 id="welcomeName" style="margin:5px 0 15px">Membre</h2>
+ <div class="grid">
+ <div class="stat">
+ <strong id="walletBalance">CDF 0</strong>
+ <span>Solde disponible</span>
+ </div>
+ <div class="stat">
+ <strong id="activeVip">0</strong>
+ <span>VIP actifs</span>
+ </div>
+ </div>
+ </div>
 
-  <div class="welcome-banner">
-    <h2>Bienvenue sur SAYONA PSS</h2>
-    <p>Consultez vos produits, votre portefeuille et votre équipe depuis votre espace personnel.</p>
-  </div>
+ <h2 class="title">Accès rapide</h2>
+ <div class="grid">
+ <button class="btn" onclick="showPage('shop')">Boutique VIP</button>
+ <button class="btn dark" onclick="showPage('deposit')">Recharger</button>
+ <button class="btn outline" onclick="showPage('withdraw')">Retrait</button>
+ <button class="btn outline" onclick="showPage('history')">Historique</button>
+ </div>
 
-  <div class="wallet-card">
-    <small>Solde disponible</small>
-    <div class="wallet-amount" id="walletBalance">CDF 0</div>
-  </div>
-
-  <div class="quick-grid">
-    <div class="quick-item" onclick="showPage('shopPage')">
-      <span>📦</span>
-      Boutique VIP
-    </div>
-
-    <div class="quick-item" onclick="showPage('depositPage')">
-      <span>💳</span>
-      Recharger
-    </div>
-
-    <div class="quick-item" onclick="showPage('withdrawPage')">
-      <span>💰</span>
-      Retirer
-    </div>
-
-    <div class="quick-item" onclick="showPage('teamPage')">
-      <span>👥</span>
-      Mon équipe
-    </div>
-  </div>
-
-  <div class="card">
-    <h3>Mes informations</h3>
-    <div class="info-row">
-      <span>Nom</span>
-      <strong id="homeName">-</strong>
-    </div>
-    <div class="info-row">
-      <span>Téléphone</span>
-      <strong id="homePhone">-</strong>
-    </div>
-    <div class="info-row">
-      <span>Code invitation</span>
-      <strong id="homeReferral">-</strong>
-    </div>
-  </div>
-
-  <div class="card">
-    <h3>Mes opérations</h3>
-    <p style="margin-top:10px;color:#777">
-      Consultez vos dépôts, retraits et autres opérations dans votre historique.
-    </p>
-    <button class="gold-btn" style="margin-top:15px" onclick="showPage('historyPage')">
-      Voir mon historique
-    </button>
-  </div>
-
+ <div class="notice">
+ Les revenus affichés sont des projections indicatives et ne constituent pas une garantie de rendement.
+ </div>
 </section>
-
-
-<!-- BOUTIQUE -->
 
 <section id="shopPage" class="page">
-
-  <h2 class="section-title">Boutique VIP</h2>
-
-  <div class="notice">
-    Consultez les caractéristiques de chaque produit avant de faire une demande.
-    Les revenus affichés sont des projections et ne constituent pas des gains garantis.
-  </div>
-
-  <div id="vipList">
-    <div class="empty">Chargement des produits...</div>
-  </div>
-
+ <h2 class="title">Boutique</h2>
+ <div id="productsList" class="empty">Chargement…</div>
 </section>
-
-
-<!-- EQUIPE -->
 
 <section id="teamPage" class="page">
 
-  <div class="team-hero">
-    <img
-      src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=1000"
-      alt="Équipe SAYONA PSS">
-    <div class="team-hero-title">Créez votre équipe</div>
-  </div>
+ <div class="card teamhero">
+ <img src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=1200&auto=format&fit=crop" alt="Équipe">
 
-  <div class="invite-card">
+ <div class="teamcontent">
+ <h1>Créez votre équipe</h1>
 
-    <div class="invite-heading">
-      <strong>Partagez en un clic</strong>
-      <a onclick="showTeamDetails()">Détails de l'équipe &gt;</a>
-    </div>
+ <div class="sharehead">
+ <span>Partagez en un clic</span>
+ <a href="#teamStats">Détails de l'équipe &gt;</a>
+ </div>
 
-    <p class="invite-description">
-      Partagez le code d’invitation ou le lien pour inviter vos amis.
-    </p>
+ <p style="line-height:1.7">
+ Partagez le code d’invitation ou le lien pour inviter vos amis
+ </p>
 
-    <div class="invite-grid">
+ <div class="invites">
+ <div>
+ <div class="caption">Code d’invitation :</div>
+ <div class="value" id="myReferralCode">—</div>
+ <button class="btn" onclick="copyText('myReferralCode')">▢ Copier</button>
+ </div>
 
-      <div>
-        <div class="invite-label">Code d'invitation :</div>
-        <div class="invite-value" id="teamReferralCode">------</div>
-        <button class="copy-btn" onclick="copyReferralCode()">▢ Copier</button>
-      </div>
+ <div>
+ <div class="caption">Lien d’invitation :</div>
+ <div class="value" id="myReferralLink" style="font-size:14px;padding-top:7px">—</div>
+ <button class="btn" onclick="copyReferralLink()">▢ Copier</button>
+ </div>
+ </div>
+ </div>
+ </div>
 
-      <div>
-        <div class="invite-label">Lien d'invitation :</div>
-        <div class="invite-value" id="teamReferralLink" style="font-size:14px">
-          Chargement...
-        </div>
-        <button class="copy-btn" onclick="copyReferralLink()">▢ Copier</button>
-      </div>
+ <div id="teamStats" class="photostats">
+ <div class="photostat">
+ <strong id="teamCount">0</strong>
+ <span>Total des membres ›</span>
+ </div>
+ <div class="photostat">
+ <strong id="teamRewards">CDF 0</strong>
+ <span>Total des récompenses ›</span>
+ </div>
+ </div>
 
-    </div>
-  </div>
+ <div class="totals">
+ <div>
+ <strong id="teamInvest">CDF 0</strong>
+ <span class="muted small">Investissement total de l'équipe</span>
+ </div>
+ <div>
+ <strong id="teamWithdraw">CDF 0</strong>
+ <span class="muted small">Retrait total de l'équipe</span>
+ </div>
+ </div>
 
+ <div class="card levels">
+ <div class="level">
+ <div class="lv">LV1</div>
+ <div><strong>20%</strong><span>Commission</span></div>
+ </div>
 
-  <div class="team-stats-grid">
+ <div class="level">
+ <div class="lv">LV2</div>
+ <div><strong>3%</strong><span>Commission</span></div>
+ </div>
 
-    <div class="team-stat">
-      <strong id="teamMembers">0</strong>
-      <span>Total des membres &gt;</span>
-    </div>
-
-    <div class="team-stat">
-      <strong id="teamRewards">CDF 0</strong>
-      <span>Total des récompenses &gt;</span>
-    </div>
-
-    <div class="team-stat-bottom">
-      <strong id="teamInvestment">CDF 0</strong>
-      <span>Investissement total de l'équipe</span>
-    </div>
-
-    <div class="team-stat-bottom">
-      <strong id="teamWithdrawals">CDF 0</strong>
-      <span>Retrait total de l'équipe</span>
-    </div>
-
-  </div>
-
-
-  <div class="card" style="padding:5px 10px">
-
-    <div class="level-card">
-      <div class="level-name">LV1</div>
-      <div>
-        <div class="level-number">28%</div>
-        <div class="level-label">Commission</div>
-      </div>
-      <div>
-        <div class="level-number" id="level1Members">0</div>
-        <div class="level-label">Membres</div>
-      </div>
-      <div>
-        <div class="level-number level-reward" id="level1Reward">CDF 0</div>
-        <div class="level-label">Récompense</div>
-      </div>
-    </div>
-
-    <div class="level-card">
-      <div class="level-name">LV2</div>
-      <div>
-        <div class="level-number">2%</div>
-        <div class="level-label">Commission</div>
-      </div>
-      <div>
-        <div class="level-number" id="level2Members">0</div>
-        <div class="level-label">Membres</div>
-      </div>
-      <div>
-        <div class="level-number level-reward" id="level2Reward">CDF 0</div>
-        <div class="level-label">Récompense</div>
-      </div>
-    </div>
-
-    <div class="level-card">
-      <div class="level-name">LV3</div>
-      <div>
-        <div class="level-number">1%</div>
-        <div class="level-label">Commission</div>
-      </div>
-      <div>
-        <div class="level-number" id="level3Members">0</div>
-        <div class="level-label">Membres</div>
-      </div>
-      <div>
-        <div class="level-number level-reward" id="level3Reward">CDF 0</div>
-        <div class="level-label">Récompense</div>
-      </div>
-    </div>
-
-  </div>
-
-  <div id="teamDetails" class="card hidden">
-    <h3>Détails de votre équipe</h3>
-    <div id="teamDetailsContent" class="empty">
-      Les statistiques seront affichées ici.
-    </div>
-  </div>
+ <div class="level">
+ <div class="lv">LV3</div>
+ <div><strong>2%</strong><span>Commission</span></div>
+ </div>
+ </div>
 
 </section>
 
+<section id="mePage" class="page">
+ <h2 class="title">Moi</h2>
 
-<!-- DÉPÔT -->
+ <div class="card">
+ <h3 id="profileName">Membre</h3>
+ <p id="profilePhone" class="muted"></p>
+ Code de parrainage : <b id="profileCode">—</b>
+ </div>
+
+ <div class="card">
+ <button class="btn outline" onclick="showPage('deposit')">Recharge</button>
+ <br><br>
+ <button class="btn outline" onclick="showPage('withdraw')">Retrait</button>
+ <br><br>
+ <button class="btn outline" onclick="showPage('history')">Historique</button>
+ <br><br>
+ <button class="btn dark" onclick="signOut()">Se déconnecter</button>
+ </div>
+</section>
 
 <section id="depositPage" class="page">
+ <h2 class="title">Demande de recharge</h2>
+ <div class="card">
+ <div class="notice">
+ Minimum : 6 000 CDF. Votre recharge sera créditée après vérification du paiement.
+ </div>
 
-  <h2 class="section-title">Recharger mon compte</h2>
+ <label>Montant (CDF)</label>
+ <input id="depositAmount" type="number" min="6000" placeholder="6000">
 
-  <div class="card form-card">
-    <h3>Demande de dépôt</h3>
+ <label>Moyen de paiement</label>
+ <select id="depositMethod">
+ <option>Airtel Money</option>
+ <option>Orange Money</option>
+ <option>M-Pesa</option>
+ </select>
 
-    <label>Montant (CDF)</label>
-    <input type="number" id="depositAmount" min="6000" placeholder="Minimum 6000">
+ <label>Numéro utilisé</label>
+ <input id="depositPhone" placeholder="+243...">
 
-    <label>Moyen de paiement</label>
-    <select id="depositMethod">
-      <option value="Airtel Money">Airtel Money</option>
-      <option value="Orange Money">Orange Money</option>
-      <option value="M-Pesa">M-Pesa</option>
-    </select>
+ <label>Référence de transaction</label>
+ <input id="depositReference" placeholder="Référence">
 
-    <label>Numéro de l'expéditeur</label>
-    <input type="tel" id="depositPhone" placeholder="+243...">
-
-    <label>Référence de transaction</label>
-    <input type="text" id="depositReference" placeholder="Référence de paiement">
-
-    <button class="gold-btn" onclick="submitDeposit()">Envoyer la demande</button>
-
-    <p class="notice" style="margin-top:15px">
-      Votre demande reste en attente jusqu'à sa vérification par l'administration.
-    </p>
-  </div>
-
+ <button class="btn" onclick="sendDeposit()">Envoyer la demande</button>
+ <p id="depositMessage" class="small"></p>
+ </div>
 </section>
-
-
-<!-- RETRAIT -->
 
 <section id="withdrawPage" class="page">
+ <h2 class="title">Demande de retrait</h2>
+ <div class="card">
 
-  <h2 class="section-title">Retirer mon argent</h2>
+ <div class="notice">
+ Minimum : 5 000 CDF. Frais de retrait : 20%. Paiement après validation.
+ </div>
 
-  <div class="card form-card">
+ <label>Montant à retirer (CDF)</label>
+ <input id="withdrawAmount" type="number" min="5000" placeholder="5000">
 
-    <h3>Demande de retrait</h3>
+ <label>Moyen de paiement</label>
+ <select id="withdrawMethod">
+ <option>Airtel Money</option>
+ <option>Orange Money</option>
+ <option>M-Pesa</option>
+ </select>
 
-    <div class="notice">
-      Minimum : 5 000 CDF. Frais de retrait : 20 %.
-      Le montant net est calculé avant validation.
-    </div>
+ <label>Numéro de réception</label>
+ <input id="withdrawPhone" placeholder="+243...">
 
-    <label>Montant à retirer (CDF)</label>
-    <input type="number" id="withdrawAmount" min="5000"
-      placeholder="Minimum 5000" oninput="calculateWithdrawal()">
+ <label>Nom du titulaire</label>
+ <input id="withdrawName" placeholder="Nom complet">
 
-    <div class="info-row">
-      <span>Frais (20 %)</span>
-      <strong id="withdrawFee">CDF 0</strong>
-    </div>
-
-    <div class="info-row">
-      <span>Montant net estimé</span>
-      <strong id="withdrawNet">CDF 0</strong>
-    </div>
-
-    <label>Moyen de réception</label>
-    <select id="withdrawMethod">
-      <option value="Airtel Money">Airtel Money</option>
-      <option value="Orange Money">Orange Money</option>
-      <option value="M-Pesa">M-Pesa</option>
-    </select>
-
-    <label>Numéro de réception</label>
-    <input type="tel" id="withdrawPhone" placeholder="+243...">
-
-    <label>Nom du titulaire</label>
-    <input type="text" id="withdrawName" placeholder="Nom du titulaire">
-
-    <button class="gold-btn" onclick="submitWithdrawal()">Envoyer la demande</button>
-
-  </div>
-
+ <button class="btn" onclick="sendWithdrawal()">Envoyer la demande</button>
+ <p id="withdrawMessage" class="small"></p>
+ </div>
 </section>
-
-
-<!-- HISTORIQUE -->
 
 <section id="historyPage" class="page">
-
-  <h2 class="section-title">Historique des opérations</h2>
-
-  <div id="historyList">
-    <div class="empty">Chargement...</div>
-  </div>
-
+ <h2 class="title">Historique</h2>
+ <div class="card" id="historyList">
+ <div class="empty">Aucune opération.</div>
+ </div>
 </section>
 
+</main>
 
-<!-- MOI -->
-
-<section id="profilePage" class="page">
-
-  <h2 class="section-title">Mon profil</h2>
-
-  <div class="card">
-    <div class="info-row">
-      <span>Nom complet</span>
-      <strong id="profileName">-</strong>
-    </div>
-
-    <div class="info-row">
-      <span>Téléphone</span>
-      <strong id="profilePhone">-</strong>
-    </div>
-
-    <div class="info-row">
-      <span>Code invitation</span>
-      <strong id="profileReferral">-</strong>
-    </div>
-  </div>
-
-  <div class="card form-card">
-    <h3>Modifier mon nom</h3>
-    <label>Nouveau nom complet</label>
-    <input type="text" id="newFullName" placeholder="Votre nom">
-    <button class="gold-btn" onclick="updateProfile()">Enregistrer</button>
-  </div>
-
-  <div class="card">
-    <h3>Autres services</h3>
-
-    <div class="info-row">
-      <span>Pointage quotidien</span>
-      <span>À configurer</span>
-    </div>
-
-    <div class="info-row">
-      <span>Bonus cadeau</span>
-      <span>À configurer</span>
-    </div>
-
-    <div class="info-row">
-      <span>Assistance</span>
-      <span>Contactez-nous</span>
-    </div>
-  </div>
-
-  <button class="gold-btn" onclick="logout()">Se déconnecter</button>
-
-</section>
-
-
-<!-- NAVIGATION -->
-
-<nav class="bottom-nav">
-
-  <div class="nav-item active" onclick="showPage('homePage',this)">
-    <span class="icon">⌂</span>
-    <span>Accueil</span>
-  </div>
-
-  <div class="nav-item" onclick="showPage('shopPage',this)">
-    <span class="icon">▣</span>
-    <span>Boutique</span>
-  </div>
-
-  <div class="nav-item" onclick="showPage('teamPage',this)">
-    <span class="icon">♟</span>
-    <span>Équipe</span>
-  </div>
-
-  <div class="nav-item" onclick="showPage('profilePage',this)">
-    <span class="icon">☻</span>
-    <span>Moi</span>
-  </div>
-
+<nav class="bottom">
+ <button class="nav active" data-page="home" onclick="showPage('home')"><i>⌂</i>Accueil</button>
+ <button class="nav" data-page="shop" onclick="showPage('shop')"><i>♧</i>Boutique</button>
+ <button class="nav" data-page="team" onclick="showPage('team')"><i>♟</i>Équipe</button>
+ <button class="nav" data-page="me" onclick="showPage('me')"><i>☻</i>Moi</button>
 </nav>
 
 </div>
 
-
 <script>
-
-/* CONFIGURATION SUPABASE */
-
-const SUPABASE_URL = "COLLE_ICI_TON_URL_SUPABASE";
+const SUPABASE_URL = "https://zijnokibjkuffwpfbfft.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_d2GKv8UrpLAttWe6rm42lQ_YsLDnW3r";
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_ANON_KEY
-);
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let currentUser = null;
-let currentProfile = null;
-let currentWallet = null;
+let myProfile = null;
+let isSignup = true;
 
+const money = n => 'CDF ' + Number(n || 0).toLocaleString('fr-FR');
 
-/* OUTILS */
-
-function money(value) {
-  return "CDF " + Number(value || 0).toLocaleString("fr-FR");
+function msg(id, t, bad=false) {
+ let e = document.getElementById(id);
+ e.textContent = t;
+ e.style.color = bad ? '#c33' : '#18864b';
 }
 
-function notify(message) {
-  alert(message);
+function toggleAuth() {
+ isSignup = !isSignup;
+ document.getElementById('authTitle').textContent = isSignup ? 'Créer un compte' : 'Se connecter';
+ document.getElementById('authButton').textContent = isSignup ? 'Créer mon compte' : 'Se connecter';
+ document.getElementById('signupFields').classList.toggle('hidden', !isSignup);
+ document.getElementById('switchText').textContent = isSignup ? 'Vous avez déjà un compte ?' : 'Vous n’avez pas encore de compte ?';
+ document.getElementById('switchLink').textContent = isSignup ? 'Se connecter' : 'Créer un compte';
 }
 
-function showSignup() {
-  document.getElementById("loginForm").classList.add("hidden");
-  document.getElementById("signupForm").classList.remove("hidden");
-}
+async function submitAuth() {
+ let phone = document.getElementById('phone').value.trim();
+ let password = document.getElementById('password').value;
+ let e = document.getElementById('authMessage');
 
-function showLogin() {
-  document.getElementById("signupForm").classList.add("hidden");
-  document.getElementById("loginForm").classList.remove("hidden");
-}
+ e.textContent = 'Patientez…';
 
-function showPage(pageId, element) {
-  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+ if (!phone || !password) {
+  e.textContent = 'Téléphone et mot de passe obligatoires.';
+  return;
+ }
 
-  document.getElementById(pageId).classList.add("active");
+ try {
+  if (isSignup) {
+   let name = document.getElementById('fullName').value.trim();
+   let ref = (document.getElementById('refCode').value.trim() || new URLSearchParams(location.search).get('ref') || '').trim();
 
-  document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+   if (!name) {
+    e.textContent = 'Entrez votre nom complet.';
+    return;
+   }
 
-  if (element) {
-    element.classList.add("active");
-  } else {
-    const nav = {
-      homePage: 0,
-      shopPage: 1,
-      teamPage: 2,
-      profilePage: 3
-    };
-
-    const index = nav[pageId];
-
-    if (index !== undefined) {
-      document.querySelectorAll(".nav-item")[index].classList.add("active");
-    }
-  }
-
-  if (pageId === "teamPage") loadTeam();
-  if (pageId === "shopPage") loadVIPProducts();
-  if (pageId === "historyPage") loadHistory();
-}
-
-function openApp() {
-  document.getElementById("authPage").classList.add("hidden");
-  document.getElementById("app").classList.remove("hidden");
-}
-
-
-/* INSCRIPTION */
-
-async function signup() {
-
-  const name = document.getElementById("signupName").value.trim();
-  const phone = document.getElementById("signupPhone").value.trim();
-  const password = document.getElementById("signupPassword").value;
-  const confirm = document.getElementById("signupConfirm").value;
-
-  const referral = document.getElementById("signupReferral").value.trim()
-    || new URLSearchParams(location.search).get("ref");
-
-  if (!name || !phone || !password) {
-    return notify("Veuillez remplir tous les champs obligatoires.");
-  }
-
-  if (password.length < 6) {
-    return notify("Le mot de passe doit contenir au moins 6 caractères.");
-  }
-
-  if (password !== confirm) {
-    return notify("Les mots de passe ne correspondent pas.");
-  }
-
-  const { data, error } = await db.auth.signUp({
-    phone: phone,
-    password: password,
-    options: {
-      data: {
-        full_name: name,
-        referral_code: referral || null
-      }
-    }
-  });
-
-  if (error) {
-    return notify(error.message);
-  }
-
-  if (data.session) {
-    currentUser = data.user;
-    await loadUserData();
-    openApp();
-    notify("Votre compte a été créé.");
-  } else {
-    notify("Inscription enregistrée. Vérifiez votre téléphone si une confirmation est demandée.");
-  }
-}
-
-
-/* CONNEXION */
-
-async function login() {
-
-  const phone = document.getElementById("loginPhone").value.trim();
-  const password = document.getElementById("loginPassword").value;
-
-  if (!phone || !password) {
-    return notify("Entrez votre téléphone et votre mot de passe.");
-  }
-
-  const { data, error } = await db.auth.signInWithPassword({
+   let {data, error} = await db.auth.signUp({
     phone,
-    password
-  });
+    password,
+    options: {
+     data: {
+      full_name: name,
+      referral_code: ref || null
+     }
+    }
+   });
 
-  if (error) {
-    return notify(error.message);
+   if (error) throw error;
+
+   if (data.session) {
+    currentUser = data.user;
+    await loadApp();
+   } else {
+    e.textContent = 'Compte créé. Vérifiez le SMS si la confirmation téléphone est activée.';
+   }
+
+  } else {
+   let {data, error} = await db.auth.signInWithPassword({phone, password});
+
+   if (error) throw error;
+
+   currentUser = data.user;
+   await loadApp();
   }
 
-  currentUser = data.user;
-
-  await loadUserData();
-  openApp();
+ } catch (x) {
+  e.textContent = x.message || 'Erreur';
+ }
 }
 
+async function loadApp() {
+ document.getElementById('authScreen').classList.add('hidden');
+ document.getElementById('appScreen').classList.remove('hidden');
 
-/* DÉCONNEXION */
+ let {data} = await db.from('profiles').select('*').eq('id', currentUser.id).maybeSingle();
 
-async function logout() {
-  await db.auth.signOut();
-  currentUser = null;
-  currentProfile = null;
-  currentWallet = null;
+ myProfile = data || {};
 
-  document.getElementById("app").classList.add("hidden");
-  document.getElementById("authPage").classList.remove("hidden");
+ let name = myProfile.full_name || 'Membre';
+ let phone = myProfile.phone || currentUser.phone || '';
+
+ document.getElementById('welcomeName').textContent = name;
+ document.getElementById('profileName').textContent = name;
+ document.getElementById('profilePhone').textContent = phone;
+ document.getElementById('userPhone').textContent = phone || 'Membre';
+
+ let code = myProfile.referral_code || '—';
+
+ document.getElementById('myReferralCode').textContent = code;
+ document.getElementById('profileCode').textContent = code;
+
+ document.getElementById('myReferralLink').textContent =
+  location.origin + location.pathname + '?ref=' + encodeURIComponent(code);
+
+ await Promise.all([
+  loadWallet(),
+  loadProducts(),
+  loadTeam(),
+  loadHistory()
+ ]);
 }
 
+async function loadWallet() {
+ let {data} = await db.from('wallets').select('balance').eq('user_id', currentUser.id).maybeSingle();
 
-/* CHARGEMENT DU PROFIL */
+ document.getElementById('walletBalance').textContent = money(data?.balance);
 
-async function loadUserData() {
+ let {count} = await db.from('vip_activations')
+  .select('*', {count:'exact', head:true})
+  .eq('user_id', currentUser.id)
+  .eq('status', 'active');
 
-  if (!currentUser) return;
-
-  const { data: profile, error: profileError } = await db
-    .from("profiles")
-    .select("*")
-    .eq("id", currentUser.id)
-    .single();
-
-  if (profileError) {
-    notify("Impossible de charger votre profil : " + profileError.message);
-    return;
-  }
-
-  currentProfile = profile;
-
-  const { data: wallet } = await db
-    .from("wallets")
-    .select("*")
-    .eq("user_id", currentUser.id)
-    .maybeSingle();
-
-  currentWallet = wallet || {};
-
-  document.getElementById("headerUser").textContent =
-    profile.full_name || "Mon espace";
-
-  document.getElementById("homeName").textContent =
-    profile.full_name || "-";
-
-  document.getElementById("homePhone").textContent =
-    profile.phone || currentUser.phone || "-";
-
-  document.getElementById("homeReferral").textContent =
-    profile.referral_code || "-";
-
-  document.getElementById("profileName").textContent =
-    profile.full_name || "-";
-
-  document.getElementById("profilePhone").textContent =
-    profile.phone || currentUser.phone || "-";
-
-  document.getElementById("profileReferral").textContent =
-    profile.referral_code || "-";
-
-  document.getElementById("newFullName").value =
-    profile.full_name || "";
-
-  document.getElementById("walletBalance").textContent =
-    money(currentWallet.balance);
-
-  document.getElementById("teamReferralCode").textContent =
-    profile.referral_code || "Non disponible";
-
-  const link = location.origin + location.pathname +
-    "?ref=" + encodeURIComponent(profile.referral_code || "");
-
-  document.getElementById("teamReferralLink").textContent = link;
-
-  await loadVIPProducts();
-  await loadTeam();
+ document.getElementById('activeVip').textContent = count || 0;
 }
 
-
-/* MODIFIER LE PROFIL */
-
-async function updateProfile() {
-
-  const name = document.getElementById("newFullName").value.trim();
-
-  if (!name) return notify("Entrez votre nom.");
-
-  const { error } = await db.rpc("update_my_profile", {
-    p_full_name: name
-  });
-
-  if (error) return notify(error.message);
-
-  notify("Profil mis à jour.");
-  await loadUserData();
+function esc(v) {
+ return String(v ?? '').replace(/[&<>"']/g, c => ({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+ }[c]));
 }
 
+async function loadProducts() {
+ let box = document.getElementById('productsList');
 
-/* BOUTIQUE VIP */
+ let {data, error} = await db.from('vip_products')
+  .select('*')
+  .eq('is_active', true)
+  .order('price_fc');
 
-async function loadVIPProducts() {
+ if (error) {
+  box.textContent = 'Erreur de chargement des offres : ' + error.message;
+  return;
+ }
 
-  const container = document.getElementById("vipList");
+ if (!data?.length) {
+  box.textContent = 'Aucune offre disponible.';
+  return;
+ }
 
-  const { data, error } = await db
-    .from("vip_products")
-    .select("*")
-    .eq("is_active", true)
-    .order("price_fc", { ascending: true });
+ box.className = '';
 
-  if (error) {
-    container.innerHTML = '<div class="empty">Erreur de chargement des produits.</div>';
-    return;
-  }
-
-  if (!data || data.length === 0) {
-    container.innerHTML = '<div class="empty">Aucun produit disponible.</div>';
-    return;
-  }
-
-  container.innerHTML = data.map(product => {
-
-    const images = {
-      VIP1: "https://images.unsplash.com/photo-1592899677977-9c10ca588bbd?w=400",
-      VIP2: "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400",
-      VIP3: "https://images.unsplash.com/photo-1605236453806-6ff36851218e?w=400",
-      VIP4: "https://images.unsplash.com/photo-1592286927505-1def25115558?w=400",
-      VIP5: "https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=400",
-      VIP6: "https://images.unsplash.com/photo-1512499617640-c74ae3a79d37?w=400",
-      VIP7: "https://images.unsplash.com/photo-1510557880182-3d4d3cba35a5?w=400",
-      VIP8: "https://images.unsplash.com/photo-1512054502232-10a0a035d672?w=400",
-      VIP9: "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=400"
-    };
-
-    return `
-      <div class="vip-card">
-
-        <div>
-          <h3>${escapeHTML(product.name || product.vip_code)}</h3>
-          <div class="vip-code">${escapeHTML(product.vip_code)}</div>
-
-          <div class="vip-line vip-price">
-            <span>Prix :</span>
-            <span>${money(product.price_fc)}</span>
-          </div>
-
-          <div class="vip-line">
-            <span>Durée :</span>
-            <span>${product.duration_days} jours</span>
-          </div>
-
-          <div class="vip-line">
-            <span>Revenu quotidien :</span>
-            <span>${money(product.daily_income_fc)}</span>
-          </div>
-
-          <div class="vip-line">
-            <span>Revenu total :</span>
-            <span>${money(product.total_income_fc)}</span>
-          </div>
-        </div>
-
-        <img class="vip-image"
-          src="${images[product.vip_code] || images.VIP1}"
-          alt="${escapeHTML(product.name || product.vip_code)}">
-
-        <div class="vip-action">
-          <button onclick="requestVIP('${escapeHTML(product.vip_code)}')">
-            Louer
-          </button>
-        </div>
-
-      </div>
-    `;
-
-  }).join("");
+ box.innerHTML = data.map(p => `
+  <div class="card product">
+   <div>
+    <h3>${esc(p.name || p.vip_code)}</h3>
+    <span class="badge">${esc(p.vip_code)}</span>
+    <p class="price">Prix : ${money(p.price_fc)}</p>
+    <p>Durée : ${p.duration_days} jours</p>
+    <p>Revenu quotidien indicatif : ${money(p.daily_income_fc)}</p>
+    <p>Revenu total indicatif : ${money(p.total_income_fc)}</p>
+    <button class="btn" onclick="rentVip('${esc(p.vip_code)}')">Demander</button>
+   </div>
+   <img src="https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=400&auto=format&fit=crop" alt="Téléphone">
+  </div>
+ `).join('');
 }
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[char]);
+async function rentVip(code) {
+ if (!confirm('Envoyer une demande pour ' + code + ' ?')) return;
+
+ let {error} = await db.rpc('request_vip_activation', {p_vip_code:code});
+
+ if (error) {
+  alert(error.message);
+  return;
+ }
+
+ alert('Demande envoyée, en attente de validation.');
+ await loadWallet();
 }
-
-
-/* DEMANDE D'ACTIVATION VIP */
-
-async function requestVIP(code) {
-
-  if (!confirm("Confirmer votre demande pour " + code + " ?")) return;
-
-  const { error } = await db.rpc("request_vip_activation", {
-    p_vip_code: code
-  });
-
-  if (error) {
-    return notify(error.message);
-  }
-
-  notify("Votre demande VIP a été envoyée. Elle est en attente de validation.");
-}
-
-
-/* PARRAINAGE ET STATISTIQUES ÉQUIPE */
 
 async function loadTeam() {
+ let {data:d} = await db.from('profiles')
+  .select('id')
+  .eq('referred_by', myProfile.id);
 
-  if (!currentUser || !currentProfile) return;
+ let a = (d || []).map(x => x.id);
 
-  const code = currentProfile.referral_code || "";
+ let {data:d2} = a.length
+  ? await db.from('profiles').select('id').in('referred_by', a)
+  : {data:[]};
 
-  document.getElementById("teamReferralCode").textContent = code;
+ let b = (d2 || []).map(x => x.id);
 
-  const link = location.origin + location.pathname +
-    "?ref=" + encodeURIComponent(code);
+ let {data:d3} = b.length
+  ? await db.from('profiles').select('id').in('referred_by', b)
+  : {data:[]};
 
-  document.getElementById("teamReferralLink").textContent = link;
+ let c = (d3 || []).map(x => x.id);
 
-  /*
-    Ces statistiques dépendent des autorisations RLS
-    et des données réellement enregistrées dans Supabase.
-  */
+ document.getElementById('teamCount').textContent = a.length + b.length + c.length;
 
-  const { data: commissions, error: commissionError } = await db
-    .from("referral_commissions")
-    .select("level, commission_amount, status")
-    .eq("beneficiary_id", currentUser.id);
+ let ids = [...a, ...b, ...c];
 
-  if (commissionError) {
-    document.getElementById("teamRewards").textContent = "Indisponible";
-    return;
-  }
+ if (!ids.length) return;
 
-  let rewards = [0, 0, 0];
-  let members = [0, 0, 0];
+ let {data:com} = await db.from('referral_commissions')
+  .select('commission_amount')
+  .eq('beneficiary_id', myProfile.id);
 
-  (commissions || []).forEach(item => {
+ document.getElementById('teamRewards').textContent =
+  money((com || []).reduce((s,x) => s + Number(x.commission_amount || 0), 0));
 
-    const index = Number(item.level) - 1;
+ let {data:dep} = await db.from('deposits')
+  .select('amount_fc')
+  .in('user_id', ids)
+  .eq('status', 'approved');
 
-    if (index >= 0 && index <= 2) {
-      members[index]++;
+ document.getElementById('teamInvest').textContent =
+  money((dep || []).reduce((s,x) => s + Number(x.amount_fc || 0), 0));
 
-      if (item.status === "approved") {
-        rewards[index] += Number(item.commission_amount || 0);
-      }
-    }
-  });
+ let {data:w} = await db.from('withdrawals')
+  .select('amount_fc')
+  .in('user_id', ids)
+  .eq('status', 'paid');
 
-  document.getElementById("level1Members").textContent = members[0];
-  document.getElementById("level2Members").textContent = members[1];
-  document.getElementById("level3Members").textContent = members[2];
-
-  document.getElementById("level1Reward").textContent = money(rewards[0]);
-  document.getElementById("level2Reward").textContent = money(rewards[1]);
-  document.getElementById("level3Reward").textContent = money(rewards[2]);
-
-  const totalRewards = rewards.reduce((a, b) => a + b, 0);
-
-  document.getElementById("teamRewards").textContent =
-    money(totalRewards);
-
-  document.getElementById("teamDetailsContent").innerHTML =
-    "Commissions validées : " + money(totalRewards) +
-    "<br><br>LV1 : " + money(rewards[0]) +
-    "<br>LV2 : " + money(rewards[1]) +
-    "<br>LV3 : " + money(rewards[2]);
-
-  /*
-    Les nombres de membres, investissements et retraits
-    ne sont pas inventés : ils nécessitent des statistiques
-    accessibles via des fonctions Supabase sécurisées.
-  */
-
-  document.getElementById("teamMembers").textContent = "—";
-  document.getElementById("teamInvestment").textContent = "—";
-  document.getElementById("teamWithdrawals").textContent = "—";
+ document.getElementById('teamWithdraw').textContent =
+  money((w || []).reduce((s,x) => s + Number(x.amount_fc || 0), 0));
 }
-
-function showTeamDetails() {
-  document.getElementById("teamDetails").classList.toggle("hidden");
-}
-
-
-/* COPIER LE CODE */
-
-async function copyReferralCode() {
-
-  const code = currentProfile?.referral_code;
-
-  if (!code) return notify("Code d'invitation indisponible.");
-
-  try {
-    await navigator.clipboard.writeText(code);
-    notify("Code d'invitation copié !");
-  } catch {
-    notify("Impossible de copier le code.");
-  }
-}
-
-
-/* COPIER LE LIEN */
-
-async function copyReferralLink() {
-
-  const code = currentProfile?.referral_code;
-
-  if (!code) return notify("Lien indisponible.");
-
-  const link = location.origin + location.pathname +
-    "?ref=" + encodeURIComponent(code);
-
-  try {
-    await navigator.clipboard.writeText(link);
-    notify("Lien d'invitation copié !");
-  } catch {
-    notify(link);
-  }
-}
-
-
-/* DEMANDE DE DÉPÔT */
-
-async function submitDeposit() {
-
-  const amount = Number(document.getElementById("depositAmount").value);
-  const method = document.getElementById("depositMethod").value;
-  const phone = document.getElementById("depositPhone").value.trim();
-  const reference = document.getElementById("depositReference").value.trim();
-
-  if (amount < 6000) return notify("Le dépôt minimum est de 6000 CDF.");
-  if (!phone || !reference) return notify("Remplissez tous les champs.");
-
-  const { error } = await db.rpc("request_deposit", {
-    amount: amount,
-    method: method,
-    sender_phone: phone,
-    transaction_reference: reference
-  });
-
-  if (error) return notify(error.message);
-
-  notify("Votre demande de dépôt a été envoyée.");
-  document.getElementById("depositAmount").value = "";
-  document.getElementById("depositPhone").value = "";
-  document.getElementById("depositReference").value = "";
-}
-
-
-/* CALCUL DU RETRAIT */
-
-function calculateWithdrawal() {
-
-  const amount = Number(document.getElementById("withdrawAmount").value) || 0;
-
-  const fee = amount * 0.20;
-  const net = amount - fee;
-
-  document.getElementById("withdrawFee").textContent = money(fee);
-  document.getElementById("withdrawNet").textContent = money(net);
-}
-
-
-/* DEMANDE DE RETRAIT */
-
-async function submitWithdrawal() {
-
-  const amount = Number(document.getElementById("withdrawAmount").value);
-  const method = document.getElementById("withdrawMethod").value;
-  const phone = document.getElementById("withdrawPhone").value.trim();
-  const name = document.getElementById("withdrawName").value.trim();
-
-  if (amount < 5000) return notify("Le retrait minimum est de 5000 CDF.");
-  if (!phone || !name) return notify("Remplissez tous les champs.");
-
-  if (!confirm("Confirmer la demande de retrait de " + money(amount) + " ?")) {
-    return;
-  }
-
-  const { error } = await db.rpc("request_withdrawal", {
-    p_amount_fc: amount,
-    p_payment_method: method,
-    p_phone_number: phone,
-    p_account_name: name
-  });
-
-  if (error) return notify(error.message);
-
-  notify("Votre demande de retrait a été envoyée.");
-
-  document.getElementById("withdrawAmount").value = "";
-  document.getElementById("withdrawPhone").value = "";
-  document.getElementById("withdrawName").value = "";
-
-  calculateWithdrawal();
-}
-
-
-/* HISTORIQUE */
 
 async function loadHistory() {
+ let box = document.getElementById('historyList');
 
-  const container = document.getElementById("historyList");
+ let {data, error} = await db.from('wallet_transactions')
+  .select('*')
+  .eq('user_id', currentUser.id)
+  .order('created_at', {ascending:false})
+  .limit(40);
 
-  const { data, error } = await db
-    .from("wallet_transactions")
-    .select("*")
-    .eq("user_id", currentUser.id)
-    .order("created_at", { ascending: false })
-    .limit(50);
+ if (error) {
+  box.textContent = 'Historique indisponible.';
+  return;
+ }
 
-  if (error) {
-    container.innerHTML = '<div class="empty">Impossible de charger l’historique.</div>';
-    return;
-  }
+ if (!data?.length) {
+  box.innerHTML = '<div class="empty">Aucune opération.</div>';
+  return;
+ }
 
-  if (!data || data.length === 0) {
-    container.innerHTML = '<div class="empty">Aucune opération enregistrée.</div>';
-    return;
-  }
-
-  container.innerHTML = data.map(item => `
-    <div class="card">
-      <div class="info-row">
-        <strong>${escapeHTML(item.transaction_type)}</strong>
-        <strong>${money(item.amount)}</strong>
-      </div>
-      <div class="info-row">
-        <span>${escapeHTML(item.description || "")}</span>
-        <span class="status">${escapeHTML(item.status)}</span>
-      </div>
-      <small>${new Date(item.created_at).toLocaleString("fr-FR")}</small>
-    </div>
-  `).join("");
+ box.innerHTML = data.map(x => `
+  <div class="item">
+   <div style="display:flex;justify-content:space-between">
+    <b>${esc(x.transaction_type)}</b>
+    <b>${money(x.amount)}</b>
+   </div>
+   <div class="small muted">
+    ${new Date(x.created_at).toLocaleString('fr-FR')} · ${esc(x.status)}
+   </div>
+   <div class="small">${esc(x.description)}</div>
+  </div>
+ `).join('');
 }
 
+async function sendDeposit() {
+ let amount = Number(document.getElementById('depositAmount').value);
+ let method = document.getElementById('depositMethod').value;
+ let sender = document.getElementById('depositPhone').value.trim();
+ let ref = document.getElementById('depositReference').value.trim();
 
-/* SESSION AU DÉMARRAGE */
+ if (amount < 6000 || !sender || !ref) {
+  msg('depositMessage', 'Minimum 6 000 CDF. Complétez le numéro et la référence.', true);
+  return;
+ }
 
-async function checkSession() {
+ let {error} = await db.rpc('request_deposit', {
+  p_amount:amount,
+  p_method:method,
+  p_sender_phone:sender,
+  p_transaction_reference:ref
+ });
 
-  const { data } = await db.auth.getSession();
+ if (error) {
+  msg('depositMessage', error.message, true);
+  return;
+ }
 
-  if (data.session) {
-
-    currentUser = data.session.user;
-
-    await loadUserData();
-
-    openApp();
-  }
+ msg('depositMessage', 'Demande envoyée. Attendez la vérification.');
 }
 
-db.auth.onAuthStateChange((event, session) => {
+async function sendWithdrawal() {
+ let amount = Number(document.getElementById('withdrawAmount').value);
+ let method = document.getElementById('withdrawMethod').value;
+ let phone = document.getElementById('withdrawPhone').value.trim();
+ let name = document.getElementById('withdrawName').value.trim();
 
-  if (event === "SIGNED_OUT") {
-    currentUser = null;
+ if (amount < 5000 || !phone || !name) {
+  msg('withdrawMessage', 'Minimum 5 000 CDF. Remplissez tous les champs.', true);
+  return;
+ }
+
+ let {error} = await db.rpc('request_withdrawal', {
+  p_amount:amount,
+  p_payment_method:method,
+  p_phone_number:phone,
+  p_account_name:name
+ });
+
+ if (error) {
+  msg('withdrawMessage', error.message, true);
+  return;
+ }
+
+ msg('withdrawMessage', 'Demande envoyée en attente de validation.');
+}
+
+function showPage(p) {
+ document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+ document.getElementById(p + 'Page').classList.add('active');
+
+ document.querySelectorAll('.nav').forEach(x => {
+  x.classList.toggle('active', x.dataset.page === p);
+ });
+
+ scrollTo({top:0, behavior:'smooth'});
+}
+
+function copyText(id) {
+ let t = document.getElementById(id).textContent;
+
+ navigator.clipboard?.writeText(t)
+  .then(() => alert('Copié !'))
+  .catch(() => alert(t));
+}
+
+function copyReferralLink() {
+ let t = location.origin + location.pathname +
+  '?ref=' + encodeURIComponent(myProfile?.referral_code || '');
+
+ navigator.clipboard?.writeText(t)
+  .then(() => alert('Lien copié !'))
+  .catch(() => alert(t));
+}
+
+async function signOut() {
+ await db.auth.signOut();
+ location.reload();
+}
+
+(async () => {
+ let {data:{session}} = await db.auth.getSession();
+
+ if (session) {
+  currentUser = session.user;
+  await loadApp();
+ }
+
+ db.auth.onAuthStateChange(async (_e,s) => {
+  if (s && !currentUser) {
+   currentUser = s.user;
+   await loadApp();
   }
-
-});
-
-checkSession();
-
+ });
+})();
 </script>
 
 </body>
