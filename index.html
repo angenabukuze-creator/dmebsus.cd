@@ -71,14 +71,6 @@ input,select{
 }
 label{font-size:14px;font-weight:bold}
 .muted{color:var(--muted)}
-.notice{
-  padding:12px;
-  margin:12px;
-  border-radius:9px;
-  background:#fff5d9;
-  color:#735000;
-  font-size:13px;
-}
 .bottom-nav{
   position:fixed;
   bottom:0;
@@ -141,6 +133,35 @@ label{font-size:14px;font-weight:bold}
 .auth-switch button{flex:1}
 
 /* ACCUEIL */
+.home-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:18px 20px 8px;
+}
+.home-header .top-title{
+  padding:0;
+}
+.bell-button{
+  width:46px;
+  height:46px;
+  border:0;
+  border-radius:50%;
+  background:#fff1c5;
+  color:#8a6100;
+  font-size:21px;
+  position:relative;
+}
+.bell-dot{
+  position:absolute;
+  width:9px;
+  height:9px;
+  background:#e53935;
+  border:2px solid white;
+  border-radius:50%;
+  top:8px;
+  right:9px;
+}
 .hero{
   margin:14px;
   padding:25px 20px;
@@ -152,21 +173,87 @@ label{font-size:14px;font-weight:bold}
 }
 .hero h2{font-size:24px;margin:0 0 10px}
 .hero p{color:#f3e7d0;line-height:1.5}
-.balance-small{
+.announcement{
+  margin:12px 14px;
+  padding:13px 0;
   background:#252117;
+  color:#ffe7a3;
+  border-radius:10px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  overflow:hidden;
+}
+.announcement i{
+  padding-left:14px;
+  font-size:19px;
+  color:var(--gold);
+}
+.announcement-track{
+  overflow:hidden;
+  white-space:nowrap;
+  flex:1;
+}
+.announcement-track span{
+  display:inline-block;
+  padding-left:100%;
+  animation:announcementScroll 17s linear infinite;
+  font-size:13px;
+  font-weight:bold;
+}
+@keyframes announcementScroll{
+  0%{transform:translateX(0)}
+  100%{transform:translateX(-100%)}
+}
+.balance-small{
+  background:linear-gradient(135deg,#252117,#171511);
   color:white;
   margin:14px;
-  padding:20px;
-  border-radius:16px;
+  padding:24px 20px;
+  border-radius:17px;
+  box-shadow:0 7px 20px #0002;
+}
+.balance-small>span{
+  color:#d9cba9;
+  font-size:14px;
 }
 .balance-small strong{
   display:block;
   color:var(--gold-light);
-  font-size:27px;
-  margin-top:10px;
+  font-size:35px;
+  margin-top:12px;
 }
-.quick-actions{display:flex;gap:10px;margin-top:18px}
+.quick-actions{display:flex;gap:10px;margin-top:20px}
 .quick-actions button{flex:1}
+.home-summary{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin:14px;
+}
+.home-summary-card{
+  background:white;
+  padding:17px 12px;
+  border-radius:13px;
+  box-shadow:0 2px 9px #0000000a;
+  min-height:110px;
+}
+.home-summary-card i{
+  font-size:21px;
+  color:#d9a000;
+  margin-bottom:12px;
+}
+.home-summary-card span{
+  display:block;
+  color:#777;
+  font-size:12px;
+}
+.home-summary-card strong{
+  display:block;
+  font-size:18px;
+  margin-top:9px;
+  overflow-wrap:anywhere;
+}
 
 /* MARCHÉ */
 .market-summary{
@@ -474,23 +561,69 @@ label{font-size:14px;font-weight:bold}
 }
 .service-row strong{font-size:15px;flex:1}
 .service-row .arrow{color:#888;font-size:21px}
-.weekly-card{
-  margin-top:28px;
-  padding:12px 0;
-  display:flex;
-  gap:13px;
-  align-items:center;
-}
-.weekly-image{
-  width:105px;
-  height:105px;
-  object-fit:cover;
-  border-radius:8px;
-}
-.weekly-content{flex:1}
-.weekly-content h3{font-size:17px;margin:0 0 12px}
 
-/* FORMULAIRES */
+/* PAIEMENTS */
+.payment-box{
+  padding:15px;
+  background:#fff8e5;
+  border:1px solid #f1d98c;
+  border-radius:12px;
+  margin:14px 0 18px;
+}
+.payment-title{
+  font-weight:bold;
+  color:#604500;
+  margin-bottom:13px;
+  font-size:15px;
+}
+.operator-card{
+  background:white;
+  border:1px solid #eadba9;
+  border-radius:12px;
+  padding:13px;
+  margin:11px 0;
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.operator-logo{
+  width:48px;
+  height:48px;
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  color:white;
+  font-size:20px;
+  font-weight:bold;
+}
+.airtel-logo{background:#e32929}
+.orange-logo{background:#f28a00}
+.mpesa-logo{background:#287b42}
+.operator-info{flex:1;min-width:0}
+.operator-info strong{display:block;font-size:14px}
+.operator-info span{
+  display:block;
+  color:#777;
+  font-size:12px;
+  margin-top:4px;
+}
+.operator-number{
+  font-size:15px!important;
+  font-weight:bold;
+  color:#171511!important;
+}
+.copy-payment{
+  border:0;
+  background:#ffbd00;
+  color:#171511;
+  border-radius:9px;
+  padding:10px;
+  font-size:13px;
+  font-weight:bold;
+  white-space:nowrap;
+}
 .form-card{
   background:white;
   margin:14px;
@@ -498,23 +631,6 @@ label{font-size:14px;font-weight:bold}
   border-radius:14px;
 }
 .form-card h2{margin-top:0}
-.payment-box{
-  padding:13px;
-  background:#fff7df;
-  border:1px solid #f1d98c;
-  border-radius:10px;
-  margin:12px 0 18px;
-}
-.payment-line{
-  display:flex;
-  justify-content:space-between;
-  gap:8px;
-  padding:9px 0;
-  border-bottom:1px solid #eadba9;
-  font-size:13px;
-}
-.payment-line:last-child{border:0}
-.payment-line strong{color:#725000}
 .history-item{
   background:white;
   margin:10px 14px;
@@ -609,6 +725,9 @@ label{font-size:14px;font-weight:bold}
   .service-icon{width:46px;height:46px}
   .team-cover{height:180px}
   .salary-table{font-size:11px}
+  .operator-card{gap:8px;padding:10px}
+  .operator-logo{width:40px;height:40px}
+  .copy-payment{padding:9px 7px;font-size:11px}
 }
 </style>
 </head>
@@ -640,26 +759,33 @@ label{font-size:14px;font-weight:bold}
       <h2>Créer un compte</h2>
       <label>Nom complet</label>
       <input id="signupName" required>
+
       <label>Téléphone</label>
       <input id="signupPhone" type="tel" placeholder="+243..." required>
+
       <label>Mot de passe</label>
       <input id="signupPassword" type="password" minlength="6" required>
+
       <label>Confirmer le mot de passe</label>
       <input id="signupConfirm" type="password" minlength="6" required>
-      <label>Code de parrainage (facultatif)</label>
+
+      <label>Code de parrainage</label>
       <input id="signupReferral" placeholder="Code d'invitation">
+
       <button class="gold-btn primary-full">Créer mon compte</button>
     </form>
-
-    <p class="muted" style="font-size:12px">
-      La confirmation par SMS dépend des paramètres de votre projet Supabase.
-    </p>
   </div>
 </section>
 
 <!-- ACCUEIL -->
 <main id="homePage" class="page">
-  <div class="top-title">NOREVA LIFE</div>
+  <div class="home-header">
+    <div class="top-title">NOREVA LIFE</div>
+    <button class="bell-button" onclick="showNotifications()" aria-label="Notifications">
+      <i class="fa-solid fa-bell"></i>
+      <span class="bell-dot"></span>
+    </button>
+  </div>
 
   <div class="hero">
     <h2>Bienvenue chez NOREVA LIFE</h2>
@@ -667,8 +793,15 @@ label{font-size:14px;font-weight:bold}
     <button class="gold-btn" onclick="openPage('shopPage')">Découvrir le marché</button>
   </div>
 
+  <div class="announcement">
+    <i class="fa-solid fa-bullhorn"></i>
+    <div class="announcement-track">
+      <span id="announcementText">Bienvenue chez NOREVA LIFE — Découvrez le marché et nos offres.</span>
+    </div>
+  </div>
+
   <div class="balance-small">
-    <span>Mon solde disponible</span>
+    <span><i class="fa-solid fa-wallet"></i> Mon solde disponible</span>
     <strong id="homeBalance">CDF 0</strong>
     <div class="quick-actions">
       <button class="gold-btn" onclick="openPage('depositPage')">Recharger</button>
@@ -676,8 +809,22 @@ label{font-size:14px;font-weight:bold}
     </div>
   </div>
 
+  <div class="home-summary">
+    <div class="home-summary-card">
+      <i class="fa-solid fa-money-bill-transfer"></i>
+      <span>Mes retraits total</span>
+      <strong id="homeWithdrawals">CDF 0</strong>
+    </div>
+
+    <div class="home-summary-card">
+      <i class="fa-solid fa-chart-line"></i>
+      <span>Mon investissement total</span>
+      <strong id="homeInvestment">CDF 0</strong>
+    </div>
+  </div>
+
   <div class="card">
-    <h3>Notre univers beauté</h3>
+    <h3>Découvrez NOREVA LIFE</h3>
     <p><i class="fa-solid fa-droplet" style="color:#d9a900"></i> Huiles de beauté</p>
     <p><i class="fa-solid fa-soap" style="color:#d9a900"></i> Savons et soins du corps</p>
     <p><i class="fa-solid fa-pump-soap" style="color:#d9a900"></i> Crèmes et produits cosmétiques</p>
@@ -811,7 +958,6 @@ label{font-size:14px;font-weight:bold}
           <th>Salaire / semaine</th>
         </tr>
       </thead>
-
       <tbody>
         <tr><td>VIP1</td><td>10</td><td>10 000 FC</td></tr>
         <tr><td>VIP2</td><td>25</td><td>60 000 FC</td></tr>
@@ -821,7 +967,7 @@ label{font-size:14px;font-weight:bold}
     </table>
 
     <div class="salary-status" id="salaryStatus">
-      Les membres directs sont chargés depuis Supabase. Le décompte des recharges validées nécessite une donnée de recharge dans la fonction SQL.
+      Consultez les membres de votre équipe et les conditions des paliers.
     </div>
   </div>
 </section>
@@ -850,7 +996,7 @@ label{font-size:14px;font-weight:bold}
     <div class="wallet-label">TÉLÉPHONE</div>
     <div class="wallet-phone" id="memberPhone">---</div>
 
-    <div class="wallet-label">SOLDE</div>
+    <div class="wallet-label">SOLDE DISPONIBLE</div>
     <div class="wallet-balance">
       <span>CDF</span>
       <strong id="meBalance">0</strong>
@@ -865,7 +1011,7 @@ label{font-size:14px;font-weight:bold}
   <div class="account-services">
     <h2>Services du compte</h2>
 
-    <div class="service-row" onclick="showInfo('À propos de NOREVA LIFE','NOREVA LIFE est une marque orientée vers les produits cosmétiques, les huiles de beauté, les savons et les crèmes.')">
+    <div class="service-row" onclick="showInfo('À propos de NOREVA LIFE','NOREVA LIFE est une plateforme dédiée aux produits de beauté et aux soins cosmétiques.')">
       <div class="service-icon" style="background:#1688e8"><i class="fa-solid fa-spa"></i></div>
       <strong>À propos de NOREVA LIFE</strong>
       <span class="arrow">›</span>
@@ -880,6 +1026,12 @@ label{font-size:14px;font-weight:bold}
     <div class="service-row" onclick="openPage('historyPage')">
       <div class="service-icon" style="background:#171717"><i class="fa-regular fa-clock"></i></div>
       <strong>Historique</strong>
+      <span class="arrow">›</span>
+    </div>
+
+    <div class="service-row" onclick="showWeeklySalary()">
+      <div class="service-icon" style="background:#c28b00"><i class="fa-solid fa-gift"></i></div>
+      <strong>Salaires hebdomadaires</strong>
       <span class="arrow">›</span>
     </div>
 
@@ -913,17 +1065,6 @@ label{font-size:14px;font-weight:bold}
       <span class="arrow">›</span>
     </div>
 
-    <div class="weekly-card">
-      <img class="weekly-image"
-        src="https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=400&q=80"
-        alt="Produits de beauté">
-
-      <div class="weekly-content">
-        <h3>Univers beauté NOREVA</h3>
-        <button class="gold-btn" onclick="openPage('shopPage')">Découvrir ›</button>
-      </div>
-    </div>
-
     <button class="dark-btn primary-full" style="background:#242018;margin-top:25px" onclick="logout()">
       Se déconnecter
     </button>
@@ -939,25 +1080,49 @@ label{font-size:14px;font-weight:bold}
     <p class="muted">Montant minimum : 6 000 CDF</p>
 
     <div class="payment-box">
-      <strong>Coordonnées de paiement NOREVA LIFE</strong>
-
-      <div class="payment-line">
-        <span>Airtel Money — PASCAL</span>
-        <strong>0992443868</strong>
+      <div class="payment-title">
+        <i class="fa-solid fa-building-columns"></i>
+        MODES DE PAIEMENT OFFICIELS
       </div>
 
-      <div class="payment-line">
-        <span>Orange Money — AKONKWA</span>
-        <strong>0850846927</strong>
+      <div class="operator-card">
+        <div class="operator-logo airtel-logo">A</div>
+        <div class="operator-info">
+          <strong>Airtel Money</strong>
+          <span>Titulaire : PASCAL</span>
+          <span class="operator-number">0992443868</span>
+        </div>
+        <button class="copy-payment" onclick="copyText('0992443868')">
+          <i class="fa-regular fa-copy"></i> Copier
+        </button>
       </div>
 
-      <div class="payment-line">
-        <span>M-Pesa — REGINA</span>
-        <strong>0861823723</strong>
+      <div class="operator-card">
+        <div class="operator-logo orange-logo">O</div>
+        <div class="operator-info">
+          <strong>Orange Money</strong>
+          <span>Titulaire : AKONKWA</span>
+          <span class="operator-number">0850846927</span>
+        </div>
+        <button class="copy-payment" onclick="copyText('0850846927')">
+          <i class="fa-regular fa-copy"></i> Copier
+        </button>
+      </div>
+
+      <div class="operator-card">
+        <div class="operator-logo mpesa-logo">M</div>
+        <div class="operator-info">
+          <strong>M-Pesa</strong>
+          <span>Titulaire : REGINA</span>
+          <span class="operator-number">0861823723</span>
+        </div>
+        <button class="copy-payment" onclick="copyText('0861823723')">
+          <i class="fa-regular fa-copy"></i> Copier
+        </button>
       </div>
 
       <p style="font-size:12px;line-height:1.5;margin-bottom:0">
-        Effectuez d'abord le paiement au numéro correspondant. Ensuite, remplissez le formulaire avec votre numéro expéditeur et la référence de transaction. Votre recharge sera créditée après vérification par l'administration.
+        Effectuez le paiement au numéro correspondant. Ensuite, remplissez le formulaire avec votre numéro expéditeur et la référence de transaction. Votre recharge sera créditée après vérification par l'administration.
       </p>
     </div>
 
@@ -1089,11 +1254,30 @@ function safe(value){
   })[c]);
 }
 
+/* AFFICHAGE DES FORMULAIRES */
 function showAuthForm(type){
   document.getElementById("loginForm").classList.toggle("hidden",type!=="login");
   document.getElementById("signupForm").classList.toggle("hidden",type!=="signup");
 }
 
+/* CODE PARRAIN AUTOMATIQUE */
+function loadReferralFromLink(){
+  const params=new URLSearchParams(location.search);
+  const referral=params.get("ref")||params.get("referral")||"";
+
+  if(referral){
+    document.getElementById("signupReferral").value=referral.trim().toUpperCase();
+    localStorage.setItem("noreva_referral_code",referral.trim().toUpperCase());
+    showAuthForm("signup");
+  }else{
+    const saved=localStorage.getItem("noreva_referral_code");
+    if(saved){
+      document.getElementById("signupReferral").value=saved;
+    }
+  }
+}
+
+/* NAVIGATION */
 function openPage(id){
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
   document.getElementById(id).classList.add("active");
@@ -1108,12 +1292,23 @@ function openPage(id){
   }
 
   if(id==="historyPage")loadHistory();
-  if(id==="mePage")loadMyData();
+
+  if(id==="mePage"){
+    loadMyData();
+    loadPersonalTotals();
+  }
+
   if(id==="teamPage")loadTeamData();
+
+  if(id==="homePage"){
+    loadMyData();
+    loadPersonalTotals();
+  }
 
   window.scrollTo(0,0);
 }
 
+/* MODALES */
 function showInfo(title,message){
   document.getElementById("modalTitle").textContent=title;
   document.getElementById("modalContent").textContent=message;
@@ -1128,10 +1323,19 @@ document.getElementById("detailsModal").addEventListener("click",e=>{
   if(e.target.id==="detailsModal")closeModal();
 });
 
+/* NOTIFICATIONS */
+function showNotifications(){
+  showInfo(
+    "Notifications NOREVA LIFE",
+    "Bienvenue chez NOREVA LIFE. Consultez régulièrement le marché, vos demandes et votre historique pour suivre les opérations de votre compte."
+  );
+}
+
 /* INSCRIPTION */
 document.getElementById("signupForm").addEventListener("submit",async e=>{
   e.preventDefault();
 
+  const button=e.target.querySelector("button[type='submit'],button:not([type])");
   const fullName=document.getElementById("signupName").value.trim();
   const phone=document.getElementById("signupPhone").value.trim();
   const password=document.getElementById("signupPassword").value;
@@ -1153,30 +1357,35 @@ document.getElementById("signupForm").addEventListener("submit",async e=>{
     return;
   }
 
+  if(button)button.disabled=true;
+
   const {data,error}=await db.auth.signUp({
     phone,
     password,
     options:{
       data:{
         full_name:fullName,
-        referral_code:referral||null
+        referral_code:referral?referral.toUpperCase():null
       }
     }
   });
+
+  if(button)button.disabled=false;
 
   if(error){
     toast(error.message);
     return;
   }
 
-  if(data.session){
-    currentUser=data.user;
-    await loadMyData();
-    showApp();
-    toast("Compte créé avec succès.");
-  }else{
-    toast("Inscription envoyée. Vérifie la confirmation SMS si elle est activée.");
-  }
+  document.getElementById("loginPhone").value=phone;
+  document.getElementById("loginPassword").value="";
+
+  document.getElementById("signupForm").reset();
+  localStorage.removeItem("noreva_referral_code");
+
+  showAuthForm("login");
+
+  toast("Inscription enregistrée. Connectez-vous pour accéder à votre compte.");
 });
 
 /* CONNEXION */
@@ -1219,6 +1428,7 @@ async function logout(){
   currentWallet=null;
   cachedTeamMembers=[];
   showAuth();
+  showAuthForm("login");
 }
 
 /* CHARGER PROFIL ET PORTEFEUILLE */
@@ -1268,6 +1478,61 @@ async function loadMyData(){
     :"";
 
   document.getElementById("referralLink").textContent=link||"Non disponible";
+}
+
+/* TOTAUX PERSONNELS */
+async function loadPersonalTotals(){
+  if(!currentUser)return;
+
+  /* Total des investissements */
+  const {data:activations,error:activationError}=await db
+    .from("vip_activations")
+    .select("purchase_price_fc,status")
+    .eq("user_id",currentUser.id);
+
+  if(activationError){
+    console.error("Investissements:",activationError);
+  }
+
+  let investmentTotal=0;
+
+  (activations||[]).forEach(item=>{
+    const status=String(item.status||"").toLowerCase();
+
+    if(!["rejected","cancelled","canceled","refused"].includes(status)){
+      investmentTotal+=Number(item.purchase_price_fc||0);
+    }
+  });
+
+  /* Total des retraits effectivement validés */
+  const {data:transactions,error:transactionError}=await db
+    .from("wallet_transactions")
+    .select("amount,transaction_type,status")
+    .eq("user_id",currentUser.id);
+
+  if(transactionError){
+    console.error("Transactions:",transactionError);
+  }
+
+  let withdrawalTotal=0;
+
+  (transactions||[]).forEach(item=>{
+    const type=String(item.transaction_type||"").toLowerCase();
+    const status=String(item.status||"").toLowerCase();
+
+    const isWithdrawal=type.includes("withdraw")||type.includes("retrait");
+    const isPaid=["completed","approved","paid","validated","success","successful"].includes(status);
+
+    if(isWithdrawal&&isPaid){
+      withdrawalTotal+=Number(item.amount||0);
+    }
+  });
+
+  document.getElementById("homeInvestment").textContent=
+    "CDF "+formatMoney(investmentTotal);
+
+  document.getElementById("homeWithdrawals").textContent=
+    "CDF "+formatMoney(withdrawalTotal);
 }
 
 /* COPIER CODE ET LIEN */
@@ -1354,7 +1619,7 @@ async function loadProducts(){
 
   if(error){
     console.error("Chargement des produits:",error);
-    container.innerHTML="";
+    container.innerHTML='<div class="empty">Produits indisponibles pour le moment.</div>';
     return;
   }
 
@@ -1494,16 +1759,6 @@ async function requestVIP(code){
 async function fetchMyTeam(){
   if(!currentUser)return {data:[],error:new Error("Utilisateur non connecté")};
 
-  /*
-    Cette fonction SQL retourne :
-    member_id
-    full_name
-    phone_masked
-    team_level
-    joined_at
-
-    On utilise exactement ces noms de colonnes.
-  */
   const result=await db.rpc("get_my_team_details");
 
   if(result.error){
@@ -1519,7 +1774,6 @@ async function fetchMyTeam(){
 async function loadTeamData(){
   if(!currentUser)return;
 
-  /* Charger les commissions du membre connecté */
   const {data:commissions,error:commissionError}=await db
     .from("referral_commissions")
     .select("level,commission_amount,status")
@@ -1543,7 +1797,6 @@ async function loadTeamData(){
   document.getElementById("lv3Reward").textContent="CDF "+formatMoney(sum(lv3));
   document.getElementById("teamRewardTotal").textContent="CDF "+formatMoney(sum(rows));
 
-  /* Charger les membres depuis la fonction SQL sécurisée */
   const {data:team,error:teamError}=await fetchMyTeam();
 
   if(teamError){
@@ -1551,18 +1804,13 @@ async function loadTeamData(){
     document.getElementById("lv1Members").textContent="—";
     document.getElementById("lv2Members").textContent="—";
     document.getElementById("lv3Members").textContent="—";
-
     document.getElementById("salaryStatus").textContent=
-      "Impossible de charger les membres. Vérifie la fonction get_my_team_details dans Supabase.";
-
-    document.getElementById("teamInvestmentTotal").textContent="—";
-    document.getElementById("teamWithdrawalTotal").textContent="—";
+      "Les détails de l'équipe sont momentanément indisponibles.";
     return;
   }
 
   const teamData=team||[];
 
-  /* IMPORTANT : la colonne SQL est team_level, pas level */
   const level1=teamData.filter(m=>Number(m.team_level)===1);
   const level2=teamData.filter(m=>Number(m.team_level)===2);
   const level3=teamData.filter(m=>Number(m.team_level)===3);
@@ -1573,21 +1821,9 @@ async function loadTeamData(){
 
   document.getElementById("teamMemberCount").textContent=teamData.length;
 
-  /*
-    La fonction SQL actuelle ne retourne pas les montants des dépôts
-    ni les retraits des membres. On ne présente donc pas de faux totaux.
-  */
-  document.getElementById("teamInvestmentTotal").textContent="—";
-  document.getElementById("teamWithdrawalTotal").textContent="—";
-
-  /*
-    Elle ne retourne pas non plus has_validated_deposit.
-    Le nombre de membres ayant une recharge validée ne peut donc
-    pas encore être calculé de manière fiable ici.
-  */
   document.getElementById("salaryStatus").textContent=
-    "Membres directs inscrits : "+level1.length+
-    ". Le calcul des membres actifs ayant une recharge validée nécessite d'ajouter cette information à la fonction SQL.";
+    "Votre équipe compte "+level1.length+
+    " membre(s) direct(s). Les conditions des salaires sont affichées ci-dessus.";
 }
 
 /* DÉTAILS DE L'ÉQUIPE */
@@ -1603,22 +1839,14 @@ async function showTeamDetails(){
   box.innerHTML='<div class="empty"><i class="fa-solid fa-spinner fa-spin"></i><br><br>Chargement des membres...</div>';
   document.getElementById("detailsModal").classList.add("show");
 
-  /*
-    Appel direct à la fonction SQL créée dans Supabase.
-    Ne pas remplacer team_level par level.
-    Ne pas remplacer phone_masked par masked_phone.
-  */
   const {data,error}=await db.rpc("get_my_team_details");
 
   if(error){
     console.error("Erreur détails équipe :",error);
-
     box.innerHTML=`
       <div class="empty">
-        Impossible de charger les membres de l'équipe.<br><br>
-        Vérifie que la fonction SQL get_my_team_details est accessible au rôle authenticated.
-        <br><br>
-        <small>${safe(error.message)}</small>
+        Impossible de charger les membres de l'équipe.
+        <br><br><small>${safe(error.message)}</small>
       </div>
     `;
     return;
@@ -1668,28 +1896,45 @@ async function showTeamDetails(){
 
       html+=`
         <div class="detail-member">
-          <strong>
-            ${index+1}. ${safe(member.full_name||"Membre NOREVA")}
-          </strong>
-
-          <div>
-            Téléphone :
-            ${safe(member.phone_masked||"Non affiché")}
-          </div>
-
-          <div>
-            Niveau : ${level.number}
-          </div>
-
-          <div>
-            Inscription : ${safe(joined)}
-          </div>
+          <strong>${index+1}. ${safe(member.full_name||"Membre NOREVA")}</strong>
+          <div>Téléphone : ${safe(member.phone_masked||"Non affiché")}</div>
+          <div>Niveau : ${level.number}</div>
+          <div>Inscription : ${safe(joined)}</div>
         </div>
       `;
     });
   });
 
   box.innerHTML=html;
+}
+
+/* SALAIRES HEBDOMADAIRES */
+function showWeeklySalary(){
+  const content=`
+    <p>Les salaires hebdomadaires dépendent du nombre de membres directs ayant effectué une recharge validée.</p>
+    <table class="salary-table" style="color:#222">
+      <thead>
+        <tr>
+          <th style="color:#8a6100">Palier</th>
+          <th>Membres actifs</th>
+          <th>Salaire / semaine</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>VIP1</td><td>10</td><td>10 000 FC</td></tr>
+        <tr><td>VIP2</td><td>25</td><td>60 000 FC</td></tr>
+        <tr><td>VIP3</td><td>60</td><td>100 000 FC</td></tr>
+        <tr><td>VIP4</td><td>100</td><td>500 000 FC</td></tr>
+      </tbody>
+    </table>
+    <p style="font-size:12px;color:#777">
+      L'affichage du barème ne signifie pas que le salaire a déjà été attribué ou payé.
+    </p>
+  `;
+
+  document.getElementById("modalTitle").textContent="Salaires hebdomadaires";
+  document.getElementById("modalContent").innerHTML=content;
+  document.getElementById("detailsModal").classList.add("show");
 }
 
 /* RECHARGEMENT */
@@ -1868,6 +2113,8 @@ function showGiftCode(){
 
 /* DÉMARRAGE */
 async function init(){
+  loadReferralFromLink();
+
   const {data,error}=await db.auth.getSession();
 
   if(error){
@@ -1882,6 +2129,14 @@ async function init(){
     showApp();
   }else{
     showAuth();
+
+    const referral=new URLSearchParams(location.search).get("ref");
+
+    if(referral){
+      showAuthForm("signup");
+    }else{
+      showAuthForm("login");
+    }
   }
 
   db.auth.onAuthStateChange(async(event,session)=>{
