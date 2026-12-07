@@ -573,6 +573,14 @@ label{font-size:14px;font-weight:bold}
   font-size:13px;
 }
 .detail-member strong{display:block;margin-bottom:5px}
+.detail-level-title{
+  margin:18px 0 8px;
+  padding:10px;
+  border-radius:8px;
+  background:#fff5d9;
+  color:#735000;
+  font-weight:bold;
+}
 #toast{
   position:fixed;
   left:15px;
@@ -813,7 +821,7 @@ label{font-size:14px;font-weight:bold}
     </table>
 
     <div class="salary-status" id="salaryStatus">
-      Nombre de membres directs ayant une recharge validée : données en attente de configuration du serveur.
+      Les membres directs sont chargés depuis Supabase. Le décompte des recharges validées nécessite une donnée de recharge dans la fonction SQL.
     </div>
   </div>
 </section>
@@ -1061,6 +1069,7 @@ let currentUser = null;
 let currentProfile = null;
 let currentWallet = null;
 let cachedActivations = [];
+let cachedTeamMembers = [];
 
 function toast(message){
   const el=document.getElementById("toast");
@@ -1208,6 +1217,7 @@ async function logout(){
   currentUser=null;
   currentProfile=null;
   currentWallet=null;
+  cachedTeamMembers=[];
   showAuth();
 }
 
@@ -1425,6 +1435,11 @@ async function loadMyShopStats(){
 
 /* DÉTAILS DES DEMANDES */
 async function showMyRequests(){
+  if(!currentUser){
+    toast("Connecte-toi pour consulter tes demandes.");
+    return;
+  }
+
   const box=document.getElementById("modalContent");
   document.getElementById("modalTitle").textContent="Mes demandes et produits actifs";
   box.innerHTML='<div class="empty">Chargement...</div>';
@@ -1475,10 +1490,36 @@ async function requestVIP(code){
   loadMyShopStats();
 }
 
+/* CHARGEMENT DES MEMBRES DE L'ÉQUIPE */
+async function fetchMyTeam(){
+  if(!currentUser)return {data:[],error:new Error("Utilisateur non connecté")};
+
+  /*
+    Cette fonction SQL retourne :
+    member_id
+    full_name
+    phone_masked
+    team_level
+    joined_at
+
+    On utilise exactement ces noms de colonnes.
+  */
+  const result=await db.rpc("get_my_team_details");
+
+  if(result.error){
+    console.error("Erreur get_my_team_details :",result.error);
+    return result;
+  }
+
+  cachedTeamMembers=result.data||[];
+  return result;
+}
+
 /* ÉQUIPE */
 async function loadTeamData(){
   if(!currentUser)return;
 
+  /* Charger les commissions du membre connecté */
   const {data:commissions,error:commissionError}=await db
     .from("referral_commissions")
     .select("level,commission_amount,status")
@@ -1486,7 +1527,6 @@ async function loadTeamData(){
 
   if(commissionError){
     console.error("Commissions:",commissionError);
-    return;
   }
 
   const rows=commissions||[];
@@ -1494,34 +1534,38 @@ async function loadTeamData(){
   const lv2=rows.filter(x=>Number(x.level)===2);
   const lv3=rows.filter(x=>Number(x.level)===3);
 
-  const sum=arr=>arr.reduce((total,item)=>total+Number(item.commission_amount||0),0);
+  const sum=arr=>arr.reduce(
+    (total,item)=>total+Number(item.commission_amount||0),0
+  );
 
   document.getElementById("lv1Reward").textContent="CDF "+formatMoney(sum(lv1));
   document.getElementById("lv2Reward").textContent="CDF "+formatMoney(sum(lv2));
   document.getElementById("lv3Reward").textContent="CDF "+formatMoney(sum(lv3));
-
   document.getElementById("teamRewardTotal").textContent="CDF "+formatMoney(sum(rows));
 
-  /*
-    Les nombres de membres et les détails des autres comptes doivent
-    provenir d'une fonction SQL sécurisée côté serveur.
-    On ne lit pas directement les profils privés des autres membres.
-  */
-
-  const {data:team,error:teamError}=await db.rpc("get_my_team_details");
+  /* Charger les membres depuis la fonction SQL sécurisée */
+  const {data:team,error:teamError}=await fetchMyTeam();
 
   if(teamError){
-    console.warn("La fonction get_my_team_details doit être créée côté Supabase.",teamError);
+    document.getElementById("teamMemberCount").textContent="—";
+    document.getElementById("lv1Members").textContent="—";
+    document.getElementById("lv2Members").textContent="—";
+    document.getElementById("lv3Members").textContent="—";
+
     document.getElementById("salaryStatus").textContent=
-      "Le calcul des membres actifs directs sera disponible après configuration de la fonction sécurisée côté serveur.";
+      "Impossible de charger les membres. Vérifie la fonction get_my_team_details dans Supabase.";
+
+    document.getElementById("teamInvestmentTotal").textContent="—";
+    document.getElementById("teamWithdrawalTotal").textContent="—";
     return;
   }
 
   const teamData=team||[];
 
-  const level1=teamData.filter(m=>Number(m.level)===1);
-  const level2=teamData.filter(m=>Number(m.level)===2);
-  const level3=teamData.filter(m=>Number(m.level)===3);
+  /* IMPORTANT : la colonne SQL est team_level, pas level */
+  const level1=teamData.filter(m=>Number(m.team_level)===1);
+  const level2=teamData.filter(m=>Number(m.team_level)===2);
+  const level3=teamData.filter(m=>Number(m.team_level)===3);
 
   document.getElementById("lv1Members").textContent=level1.length;
   document.getElementById("lv2Members").textContent=level2.length;
@@ -1529,44 +1573,53 @@ async function loadTeamData(){
 
   document.getElementById("teamMemberCount").textContent=teamData.length;
 
-  const qualified=level1.filter(m=>m.has_validated_deposit===true).length;
+  /*
+    La fonction SQL actuelle ne retourne pas les montants des dépôts
+    ni les retraits des membres. On ne présente donc pas de faux totaux.
+  */
+  document.getElementById("teamInvestmentTotal").textContent="—";
+  document.getElementById("teamWithdrawalTotal").textContent="—";
 
-  let salary=0;
-  let tier="Aucun";
-
-  if(qualified>=100){salary=500000;tier="VIP4";}
-  else if(qualified>=60){salary=100000;tier="VIP3";}
-  else if(qualified>=25){salary=60000;tier="VIP2";}
-  else if(qualified>=10){salary=10000;tier="VIP1";}
-
+  /*
+    Elle ne retourne pas non plus has_validated_deposit.
+    Le nombre de membres ayant une recharge validée ne peut donc
+    pas encore être calculé de manière fiable ici.
+  */
   document.getElementById("salaryStatus").textContent=
-    "Membres directs avec recharge validée : "+qualified+
-    ". Palier atteint : "+tier+
-    ". Salaire hebdomadaire indicatif : "+formatMoney(salary)+" FC.";
-
-  document.getElementById("teamInvestmentTotal").textContent="CDF "+
-    formatMoney(teamData.reduce((s,m)=>s+Number(m.total_deposits||0),0));
-
-  document.getElementById("teamWithdrawalTotal").textContent="CDF "+
-    formatMoney(teamData.reduce((s,m)=>s+Number(m.total_withdrawals||0),0));
+    "Membres directs inscrits : "+level1.length+
+    ". Le calcul des membres actifs ayant une recharge validée nécessite d'ajouter cette information à la fonction SQL.";
 }
 
 /* DÉTAILS DE L'ÉQUIPE */
 async function showTeamDetails(){
+  if(!currentUser){
+    toast("Connecte-toi pour voir ton équipe.");
+    return;
+  }
+
   const box=document.getElementById("modalContent");
 
   document.getElementById("modalTitle").textContent="Détails de l'équipe";
-  box.innerHTML='<div class="empty">Chargement des membres...</div>';
+  box.innerHTML='<div class="empty"><i class="fa-solid fa-spinner fa-spin"></i><br><br>Chargement des membres...</div>';
   document.getElementById("detailsModal").classList.add("show");
 
+  /*
+    Appel direct à la fonction SQL créée dans Supabase.
+    Ne pas remplacer team_level par level.
+    Ne pas remplacer phone_masked par masked_phone.
+  */
   const {data,error}=await db.rpc("get_my_team_details");
 
   if(error){
-    console.error(error);
+    console.error("Erreur détails équipe :",error);
+
     box.innerHTML=`
-      <p class="muted">
-        Les détails de l'équipe nécessitent la configuration d'une fonction sécurisée dans Supabase.
-      </p>
+      <div class="empty">
+        Impossible de charger les membres de l'équipe.<br><br>
+        Vérifie que la fonction SQL get_my_team_details est accessible au rôle authenticated.
+        <br><br>
+        <small>${safe(error.message)}</small>
+      </div>
     `;
     return;
   }
@@ -1574,20 +1627,69 @@ async function showTeamDetails(){
   const members=data||[];
 
   if(!members.length){
-    box.innerHTML='<div class="empty">Aucun membre parrainé pour le moment.</div>';
+    box.innerHTML=`
+      <div class="empty">
+        <i class="fa-solid fa-users" style="font-size:30px;color:#d9a900"></i>
+        <br><br>
+        Aucun membre parrainé pour le moment.
+      </div>
+    `;
     return;
   }
 
-  const labels={1:"Niveau 1",2:"Niveau 2",3:"Niveau 3"};
+  const levels=[
+    {number:1,label:"NIVEAU 1 — PARRAINAGE DIRECT"},
+    {number:2,label:"NIVEAU 2"},
+    {number:3,label:"NIVEAU 3"}
+  ];
 
-  box.innerHTML=members.map(member=>`
-    <div class="detail-member">
-      <strong>${safe(member.full_name||"Membre NOREVA")}</strong>
-      <div>${safe(labels[Number(member.level)]||"Équipe")}</div>
-      <div>Téléphone : ${safe(member.masked_phone||"Non affiché")}</div>
-      <div>Recharge validée : ${member.has_validated_deposit?"Oui":"Non"}</div>
-    </div>
-  `).join("");
+  let html="";
+
+  levels.forEach(level=>{
+    const group=members.filter(
+      member=>Number(member.team_level)===level.number
+    );
+
+    html+=`
+      <div class="detail-level-title">
+        ${level.label} (${group.length})
+      </div>
+    `;
+
+    if(!group.length){
+      html+=`<div class="empty">Aucun membre à ce niveau.</div>`;
+      return;
+    }
+
+    group.forEach((member,index)=>{
+      const joined=member.joined_at
+        ?new Date(member.joined_at).toLocaleDateString("fr-FR")
+        :"Date non disponible";
+
+      html+=`
+        <div class="detail-member">
+          <strong>
+            ${index+1}. ${safe(member.full_name||"Membre NOREVA")}
+          </strong>
+
+          <div>
+            Téléphone :
+            ${safe(member.phone_masked||"Non affiché")}
+          </div>
+
+          <div>
+            Niveau : ${level.number}
+          </div>
+
+          <div>
+            Inscription : ${safe(joined)}
+          </div>
+        </div>
+      `;
+    });
+  });
+
+  box.innerHTML=html;
 }
 
 /* RECHARGEMENT */
@@ -1787,6 +1889,7 @@ async function init(){
       currentUser=null;
       currentProfile=null;
       currentWallet=null;
+      cachedTeamMembers=[];
       showAuth();
     }
   });
