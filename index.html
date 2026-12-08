@@ -176,7 +176,7 @@ label{font-size:14px;font-weight:bold}
 .admin-stat{background:white;border-radius:12px;padding:15px;box-shadow:0 2px 8px #0000000a}
 .admin-stat i{font-size:22px;color:#b88922}
 .admin-stat span{display:block;color:#777;font-size:12px;margin-top:8px}
-.admin-stat strong{display:block;font-size:22px;margin-top:7px;overflow-wrap:anywhere}
+.admin-stat strong{display:block;font-size:22px;margin-top:7px}
 .admin-tabs{display:flex;gap:8px;overflow-x:auto;padding:8px 14px 15px}
 .admin-tab{flex-shrink:0;border:1px solid #d7c38b;background:white;border-radius:9px;padding:11px 13px;font-weight:bold;font-size:12px}
 .admin-tab.active{background:#29251c;color:#ffdf86;border-color:#29251c}
@@ -201,7 +201,6 @@ label{font-size:14px;font-weight:bold}
 .badge.red{background:#ffe1e1;color:#9c2020}
 .badge.gold{background:#fff0c2;color:#725000}
 .admin-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.admin-form-grid label{display:block}
 .admin-note{font-size:12px;color:#856000;background:#fff7df;border-radius:9px;padding:11px;line-height:1.5;margin:10px 0}
 .admin-danger{background:#fff0f0;border:1px solid #f0caca;color:#8e2828;padding:12px;border-radius:9px;font-size:12px;line-height:1.5}
 .admin-empty{padding:25px;text-align:center;color:#777;font-size:13px}
@@ -219,12 +218,6 @@ label{font-size:14px;font-weight:bold}
 .gift-info{background:#fff5d5;color:#705000;border-radius:9px;padding:12px;font-size:12px;line-height:1.5;margin:12px 0}
 .gift-result{border:1px dashed #c79a22;background:#fff9e9;padding:14px;border-radius:10px;margin-top:12px}
 .gift-code-value{font-size:22px;font-weight:900;letter-spacing:2px;color:#6c4d00;overflow-wrap:anywhere;margin:8px 0}
-.gift-progress{height:9px;background:#eee;border-radius:20px;overflow:hidden;margin-top:8px}
-.gift-progress span{display:block;height:100%;background:#d5a000}
-.gift-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:12px}
-.gift-metric{background:#fff;border-radius:8px;padding:9px 5px;text-align:center}
-.gift-metric strong{display:block;font-size:17px;color:#765500}
-.gift-metric small{font-size:10px;color:#777}
 
 /* MODALES ET NOTIFICATIONS */
 .modal{display:none;position:fixed;inset:0;background:#0009;z-index:500;padding:18px;overflow-y:auto}
@@ -257,7 +250,6 @@ label{font-size:14px;font-weight:bold}
   .operator-logo{width:40px;height:40px}
   .copy-payment{padding:9px 7px;font-size:11px}
   .admin-form-grid,.vip-edit-grid{grid-template-columns:1fr}
-  .gift-metrics{grid-template-columns:1fr 1fr 1fr}
 }
 </style>
 </head>
@@ -361,7 +353,7 @@ label{font-size:14px;font-weight:bold}
     <h2>Marché <span class="brand-name">NOREVA LIFE</span></h2>
     <div class="market-stats">
       <div class="market-stat" onclick="showMyRequests()">
-        <strong id="myProductCount">0</strong><span>Mes achats et produits ›</span>
+        <strong id="myProductCount">0</strong><span>Mes VIP ›</span>
       </div>
       <div class="market-stat">
         <strong id="myDailyIncome">CDF 0</strong><span>Revenu quotidien actif</span>
@@ -475,8 +467,6 @@ label{font-size:14px;font-weight:bold}
   <div class="account-services">
     <h2>Services du compte</h2>
 
-    <!-- La ligne À propos de NOREVA LIFE a été supprimée. -->
-
     <div class="service-row" onclick="showInfo('Réglementation','Consultez les conditions d’utilisation, les frais, les délais et les règles applicables aux opérations.')">
       <div class="service-icon" style="background:#f28a00"><i class="fa-solid fa-book-open"></i></div>
       <strong>Réglementation</strong><span class="arrow">›</span>
@@ -524,12 +514,12 @@ label{font-size:14px;font-weight:bold}
   <div class="top-title">Recharger mon compte</div>
   <div class="form-card">
     <h2>Demande de recharge</h2>
-    <p class="muted">Recharge disponible 24h/24 et 7j/7 — Minimum : 6 000 CDF</p>
+    <p class="muted">Recharge disponible 24h/24 et 7j/7. Montant minimum : 6 000 CDF.</p>
 
     <div class="payment-box">
       <div class="payment-title"><i class="fa-solid fa-building-columns"></i> MODES DE PAIEMENT OFFICIELS</div>
       <div id="paymentMethods"></div>
-      <p style="font-size:12px;line-height:1.5;margin-bottom:0">Effectuez le paiement au numéro correspondant. Ensuite, remplissez le formulaire avec votre numéro expéditeur et la référence de transaction. Votre recharge sera créditée après vérification par l'administration.</p>
+      <p style="font-size:12px;line-height:1.5;margin-bottom:0">Effectuez le paiement au numéro correspondant. Ensuite, remplissez le formulaire avec votre numéro expéditeur et la référence de transaction. Votre solde sera crédité une seule fois après validation par l'équipe technique.</p>
     </div>
 
     <form id="depositForm">
@@ -556,11 +546,10 @@ label{font-size:14px;font-weight:bold}
   <div class="top-title">Retirer mon argent</div>
   <div class="form-card">
     <h2>Demande de retrait</h2>
+    <p class="muted">Retraits disponibles tous les jours de 09h00 à 18h00, heure de Kinshasa.</p>
     <p class="muted" id="withdrawRules">Minimum : 5 000 CDF — Frais : 20 %</p>
-    <div class="admin-note">
-      Retraits disponibles tous les jours de 09h00 à 18h00, heure de Kinshasa.
-      Vos coordonnées de retrait seront mémorisées sur cet appareil après une demande réussie.
-    </div>
+    <div class="admin-note" id="withdrawScheduleMessage">Vérification des heures de retrait...</div>
+
     <form id="withdrawForm">
       <label>Montant à retirer</label>
       <input id="withdrawAmount" type="number" min="5000" required>
@@ -575,8 +564,9 @@ label{font-size:14px;font-weight:bold}
       <input id="withdrawPhone" type="tel" placeholder="+243..." required>
       <label>Nom du titulaire</label>
       <input id="withdrawName" required>
-      <button class="gold-btn primary-full">Envoyer la demande</button>
+      <button class="gold-btn primary-full" id="withdrawSubmit">Envoyer la demande</button>
     </form>
+    <p class="small-help">Les informations de retrait sont mémorisées sur cet appareil pour faciliter vos prochaines demandes.</p>
   </div>
 </section>
 
@@ -603,33 +593,15 @@ label{font-size:14px;font-weight:bold}
     <div class="admin-stat"><i class="fa-solid fa-gem"></i><span>Activations VIP</span><strong id="adminCountVIP">—</strong></div>
   </div>
 
-  <!-- NOUVELLES STATISTIQUES FINANCIÈRES -->
-  <div class="admin-panel">
-    <h3><i class="fa-solid fa-chart-column"></i> Statistiques financières</h3>
-    <button class="gold-btn primary-full" onclick="loadAdminFinancialStats()">Actualiser les montants</button>
-    <div class="admin-grid" style="margin:12px 0">
-      <div class="admin-stat">
-        <i class="fa-solid fa-circle-arrow-down"></i>
-        <span>Total des dépôts validés</span>
-        <strong id="adminTotalDeposits">—</strong>
-      </div>
-      <div class="admin-stat">
-        <i class="fa-solid fa-circle-arrow-up"></i>
-        <span>Total des retraits payés</span>
-        <strong id="adminTotalWithdrawals">—</strong>
-      </div>
-      <div class="admin-stat">
-        <i class="fa-solid fa-calendar-day"></i>
-        <span>Dépôts validés aujourd'hui</span>
-        <strong id="adminDailyDeposits">—</strong>
-      </div>
-      <div class="admin-stat">
-        <i class="fa-solid fa-calendar-check"></i>
-        <span>Retraits payés aujourd'hui</span>
-        <strong id="adminDailyWithdrawals">—</strong>
-      </div>
+  <div class="admin-panel" style="margin-top:0">
+    <h3>Statistiques financières</h3>
+    <div class="admin-grid" style="margin:0">
+      <div class="admin-stat"><i class="fa-solid fa-arrow-down"></i><span>Montant total déposé validé</span><strong id="adminTotalDeposits">—</strong></div>
+      <div class="admin-stat"><i class="fa-solid fa-arrow-up"></i><span>Montant total retiré payé</span><strong id="adminTotalWithdrawals">—</strong></div>
+      <div class="admin-stat"><i class="fa-solid fa-calendar-day"></i><span>Dépôts validés aujourd'hui</span><strong id="adminDailyDeposits">—</strong></div>
+      <div class="admin-stat"><i class="fa-solid fa-calendar-check"></i><span>Retraits payés aujourd'hui</span><strong id="adminDailyWithdrawals">—</strong></div>
     </div>
-    <p class="small-help">Les montants sont calculés à partir des tables de dépôts et de retraits accessibles à l'administration. La journée est calculée selon l'heure de Kinshasa.</p>
+    <p class="small-help">Les totaux sont calculés à partir des dépôts et retraits visibles par l'administration. Les opérations en attente ne sont pas comptées comme validées.</p>
   </div>
 
   <div class="admin-tabs">
@@ -730,7 +702,6 @@ label{font-size:14px;font-weight:bold}
         <input id="settingMinWithdrawal" type="number" min="1">
         <label>Frais de retrait en %</label>
         <input id="settingWithdrawalFee" type="number" min="0" max="100" step="0.01">
-        <div class="admin-note">Les valeurs affichées dans l'interface doivent également être appliquées par la fonction SQL request_withdrawal pour être réellement obligatoires.</div>
       </div>
 
       <button class="gold-btn primary-full" onclick="saveAdminSettings()"><i class="fa-solid fa-floppy-disk"></i> Enregistrer les paramètres</button>
@@ -760,7 +731,7 @@ label{font-size:14px;font-weight:bold}
             </div>
           </div>
 
-          <label>Date et heure d'expiration (facultatif)</label>
+          <label>Date et heure d'expiration (heure de Kinshasa)</label>
           <input id="adminGiftExpiry" type="datetime-local">
 
           <button class="gold-btn primary-full" id="adminGiftSubmit">
@@ -771,29 +742,27 @@ label{font-size:14px;font-weight:bold}
         <div id="adminGiftCreated" class="hidden"></div>
 
         <div class="gift-info">
-          <strong>Fonctionnement :</strong><br>
-          Chaque membre peut utiliser un même code une seule fois. Le montant est crédité automatiquement dans son portefeuille après validation. Le nombre maximum de bénéficiaires est contrôlé par Supabase.
+          Chaque membre peut utiliser un même code une seule fois. Le crédit est réalisé par Supabase et le nombre maximal de bénéficiaires est contrôlé sur le serveur.
         </div>
       </div>
 
-      <!-- LISTE DES CODES ET STATISTIQUES -->
       <div class="admin-card">
         <div class="admin-card-head">
-          <strong><i class="fa-solid fa-list-check"></i> Codes cadeaux créés</strong>
+          <strong>Suivi des codes cadeaux</strong>
           <button class="admin-gold" onclick="loadAdminGiftCodes()">Actualiser</button>
         </div>
         <div id="adminGiftCodesList"><div class="admin-empty">Chargement des codes cadeaux...</div></div>
       </div>
 
       <div class="admin-card">
-        <strong>Gestion sécurisée des mots de passe</strong>
-        <p class="admin-meta">Les mots de passe actuels ne peuvent pas être consultés en clair. Pour changer le mot de passe d'un membre à sa place, il faut une fonction serveur sécurisée utilisant l'API Admin Supabase. Ne placez jamais la clé secrète Supabase dans ce HTML.</p>
-        <span class="badge gold">Réinitialisation serveur à configurer</span>
+        <strong>Gestion des mots de passe</strong>
+        <p class="admin-meta">Pour protéger les membres, les mots de passe existants ne sont jamais affichés en clair. Une réinitialisation administrative doit passer par une fonction serveur sécurisée.</p>
+        <span class="badge gold">Réinitialisation sécurisée à configurer</span>
       </div>
 
       <div class="admin-card">
         <strong>Modifier le code de parrainage d'un membre</strong>
-        <p class="admin-meta">Une fonction SQL sécurisée dédiée est nécessaire pour cette opération.</p>
+        <p class="admin-meta">Cette opération nécessite une fonction SQL administrative dédiée.</p>
         <span class="badge gold">Fonction SQL à configurer</span>
       </div>
     </div>
@@ -867,7 +836,7 @@ function toast(message){
   el.textContent=message;
   el.style.display="block";
   clearTimeout(window.toastTimer);
-  window.toastTimer=setTimeout(()=>el.style.display="none",4500);
+  window.toastTimer=setTimeout(()=>el.style.display="none",4000);
 }
 
 function formatMoney(value){
@@ -884,65 +853,57 @@ function isAdmin(){
   return currentProfile?.role==="super_admin" && currentProfile?.is_blocked!==true;
 }
 
-function kinshasaParts(date=new Date()){
+function kinshasaDateKey(value){
+  const date=new Date(value);
+  if(Number.isNaN(date.getTime()))return "";
   const parts=new Intl.DateTimeFormat("en-GB",{
     timeZone:"Africa/Kinshasa",
-    year:"numeric",month:"2-digit",day:"2-digit",
-    hour:"2-digit",minute:"2-digit",second:"2-digit",
-    hourCycle:"h23"
+    year:"numeric",month:"2-digit",day:"2-digit"
   }).formatToParts(date);
-
-  const result={};
-  parts.forEach(p=>{if(p.type!=="literal")result[p.type]=p.value;});
-  return result;
+  const obj={};
+  parts.forEach(p=>obj[p.type]=p.value);
+  return `${obj.year}-${obj.month}-${obj.day}`;
 }
 
-function kinshasaTimeText(){
+function kinshasaDateTime(value){
+  if(!value)return "—";
+  const date=new Date(value);
+  if(Number.isNaN(date.getTime()))return "—";
   return new Intl.DateTimeFormat("fr-FR",{
     timeZone:"Africa/Kinshasa",
     dateStyle:"short",
-    timeStyle:"short"
-  }).format(new Date());
+    timeStyle:"medium"
+  }).format(date);
 }
 
-function withdrawalOpenNow(){
-  const parts=kinshasaParts();
-  const hour=Number(parts.hour);
-  return hour>=9 && hour<18;
+function isWithdrawalTimeOpen(){
+  const parts=new Intl.DateTimeFormat("en-GB",{
+    timeZone:"Africa/Kinshasa",
+    hour:"2-digit",
+    minute:"2-digit",
+    hourCycle:"h23"
+  }).formatToParts(new Date());
+  const hour=Number(parts.find(p=>p.type==="hour")?.value||0);
+  const minute=Number(parts.find(p=>p.type==="minute")?.value||0);
+  const total=hour*60+minute;
+  return total>=540 && total<1080;
 }
 
-function kinshasaDayStart(){
-  const p=kinshasaParts();
-  return new Date(`${p.year}-${p.month}-${p.day}T00:00:00+02:00`).toISOString();
+function updateWithdrawalSchedule(){
+  const open=isWithdrawalTimeOpen();
+  const button=document.getElementById("withdrawSubmit");
+  const message=document.getElementById("withdrawScheduleMessage");
+  if(!button||!message)return;
+
+  button.disabled=!open;
+  button.style.opacity=open?"1":".5";
+  message.textContent=open
+    ?"Les retraits sont ouverts actuellement. Heure de Kinshasa : 09h00 à 18h00."
+    :"Les retraits sont fermés actuellement. Ils sont ouverts tous les jours de 09h00 à 18h00, heure de Kinshasa.";
 }
 
 function settingValue(obj,key,fallback){
   return obj && obj[key]!==undefined && obj[key]!==null ? obj[key] : fallback;
-}
-
-function withdrawalStorageKey(){
-  return currentUser?"noreva_withdrawal_details_"+currentUser.id:null;
-}
-
-function loadSavedWithdrawalDetails(){
-  if(!currentUser)return;
-  try{
-    const raw=localStorage.getItem(withdrawalStorageKey());
-    if(!raw)return;
-    const saved=JSON.parse(raw);
-    if(saved.method)document.getElementById("withdrawMethod").value=saved.method;
-    if(saved.phone)document.getElementById("withdrawPhone").value=saved.phone;
-    if(saved.name)document.getElementById("withdrawName").value=saved.name;
-  }catch(error){
-    console.warn("Coordonnées de retrait non chargées",error);
-  }
-}
-
-function saveWithdrawalDetails(method,phone,name){
-  if(!currentUser)return;
-  localStorage.setItem(withdrawalStorageKey(),JSON.stringify({
-    method,phone,name,updated_at:new Date().toISOString()
-  }));
 }
 
 /* =====================================================
@@ -953,8 +914,6 @@ function showAuthForm(type){
   document.getElementById("loginForm").classList.toggle("hidden",type!=="login");
   document.getElementById("signupForm").classList.toggle("hidden",type!=="signup");
 }
-
-/* CODE PARRAIN AUTOMATIQUE */
 
 function loadReferralFromLink(){
   const params=new URLSearchParams(location.search);
@@ -969,8 +928,6 @@ function loadReferralFromLink(){
     if(saved)document.getElementById("signupReferral").value=saved;
   }
 }
-
-/* INSCRIPTION */
 
 document.getElementById("signupForm").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -1012,8 +969,6 @@ document.getElementById("signupForm").addEventListener("submit",async e=>{
   toast("Inscription enregistrée. Connectez-vous pour accéder à votre compte.");
 });
 
-/* CONNEXION */
-
 document.getElementById("loginForm").addEventListener("submit",async e=>{
   e.preventDefault();
 
@@ -1048,7 +1003,6 @@ function showApp(){
   document.getElementById("adminNavButton").classList.toggle("hidden",!admin);
   document.getElementById("adminServiceRow").classList.toggle("hidden",!admin);
 
-  loadSavedWithdrawalDetails();
   openPage("homePage");
 }
 
@@ -1088,12 +1042,8 @@ function openPage(id){
   if(id==="mePage"){loadMyData();loadPersonalTotals();}
   if(id==="teamPage")loadTeamData();
   if(id==="homePage"){loadMyData();loadPersonalTotals();}
-  if(id==="withdrawPage")loadSavedWithdrawalDetails();
-  if(id==="adminPage"){
-    loadAdminOverview();
-    loadAdminFinancialStats();
-    openAdminTab("dashboard");
-  }
+  if(id==="withdrawPage"){loadSavedWithdrawalAccount();updateWithdrawalSchedule();}
+  if(id==="adminPage"){loadAdminOverview();openAdminTab("dashboard");}
 
   window.scrollTo(0,0);
 }
@@ -1272,20 +1222,15 @@ async function loadProducts(){
     container.innerHTML='<div class="empty">Produits indisponibles pour le moment.</div>';
     return;
   }
+
   if(!data?.length){
     container.innerHTML='<div class="empty">Aucun produit disponible actuellement.</div>';
     return;
   }
 
   container.innerHTML=data.map(p=>{
-    const fallback=beautyProducts[p.vip_code]||{
-      name:p.name||"Produit cosmétique NOREVA LIFE",
-      image:beautyProducts.VIP1.image
-    };
-
-    /* Le nom correspond à la photo définie pour chaque code VIP. */
-    const name=fallback.name;
-
+    const fallback=beautyProducts[p.vip_code]||{name:"Produit cosmétique NOREVA LIFE",image:beautyProducts.VIP1.image};
+    const name=p.name||fallback.name;
     return `
       <div class="product">
         <div class="product-info">
@@ -1294,17 +1239,13 @@ async function loadProducts(){
           <p>Durée : ${formatMoney(p.duration_days)} jours</p>
           <p>Revenu quotidien : CDF ${formatMoney(p.daily_income_fc)}</p>
           <p>Revenu total : CDF ${formatMoney(p.total_income_fc)}</p>
-          <button class="gold-btn" onclick="requestVIP('${safe(p.vip_code)}')">
-            <i class="fa-solid fa-cart-shopping"></i> Acheter
-          </button>
+          <button class="gold-btn" onclick="requestVIP('${safe(p.vip_code)}')">Acheter</button>
         </div>
         <img class="product-image" src="${safe(fallback.image)}" alt="${safe(name)}" loading="lazy">
       </div>
     `;
   }).join("");
 }
-
-/* Calcul du revenu quotidien réel des activations actives */
 
 async function loadMyShopStats(){
   if(!currentUser)return;
@@ -1317,63 +1258,79 @@ async function loadMyShopStats(){
   cachedActivations=data||[];
   document.getElementById("myProductCount").textContent=cachedActivations.length;
 
-  const active=cachedActivations.filter(a=>
-    String(a.status||"").toLowerCase()==="active"
-  );
+  const active=cachedActivations.filter(a=>String(a.status||"").toLowerCase()==="active");
+  const codes=[...new Set(active.map(a=>a.vip_code).filter(Boolean))];
 
-  const {data:products, error:productsError}=await db
-    .from("vip_products")
-    .select("vip_code,daily_income_fc");
-
-  if(productsError)console.warn("Tarifs VIP:",productsError);
+  let productMap={};
+  if(codes.length){
+    const result=await db.from("vip_products")
+      .select("vip_code,daily_income_fc")
+      .in("vip_code",codes);
+    if(!result.error){
+      (result.data||[]).forEach(p=>productMap[p.vip_code]=Number(p.daily_income_fc||0));
+    }
+  }
 
   let dailyTotal=0;
-
   active.forEach(a=>{
-    const product=(products||[]).find(p=>p.vip_code===a.vip_code);
-    const daily=Number(a.daily_income_fc??product?.daily_income_fc??0);
-    dailyTotal+=daily;
+    const ownDaily=Number(a.daily_income_fc||0);
+    dailyTotal+=ownDaily>0?ownDaily:Number(productMap[a.vip_code]||0);
   });
 
   document.getElementById("myDailyIncome").textContent="CDF "+formatMoney(dailyTotal);
 }
 
-/* Historique des produits */
-
 async function showMyRequests(){
-  if(!currentUser)return toast("Connectez-vous pour consulter vos produits.");
+  if(!currentUser)return toast("Connectez-vous pour consulter vos VIP.");
 
   const box=document.getElementById("modalContent");
-  document.getElementById("modalTitle").textContent="Mes achats et produits actifs";
+  document.getElementById("modalTitle").textContent="Mes VIP et demandes";
   box.innerHTML='<div class="empty">Chargement...</div>';
   document.getElementById("detailsModal").classList.add("show");
 
   const {data,error}=await db.from("vip_activations")
     .select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});
 
-  if(error){box.innerHTML='<p class="muted">Impossible de charger les achats.</p>';return;}
-  if(!data?.length){box.innerHTML='<div class="empty">Aucun achat VIP.</div>';return;}
+  if(error){box.innerHTML='<p class="muted">Impossible de charger les VIP.</p>';return;}
+  if(!data?.length){box.innerHTML='<div class="empty">Aucun VIP pour le moment.</div>';return;}
 
   box.innerHTML=data.map(item=>`
     <div class="detail-member">
       <strong>${safe(item.vip_code||"Offre VIP")}</strong>
       <div>Montant : CDF ${formatMoney(item.purchase_price_fc)}</div>
       <div>Statut : ${safe(item.status||"En attente")}</div>
-      <div>Date : ${item.created_at?new Date(item.created_at).toLocaleString("fr-FR"):"-"}</div>
+      <div>Date : ${item.created_at?kinshasaDateTime(item.created_at):"-"}</div>
     </div>`).join("");
 }
 
-/* Achat VIP */
-
 async function requestVIP(code){
-  if(!confirm("Confirmer l'achat de "+code+" ?"))return;
+  if(!currentUser)return toast("Connectez-vous pour acheter un VIP.");
+
+  const {data:product,error:productError}=await db.from("vip_products")
+    .select("vip_code,price_fc,name")
+    .eq("vip_code",code)
+    .eq("is_active",true)
+    .maybeSingle();
+
+  if(productError)return toast(productError.message);
+  if(!product)return toast("Ce VIP n'est pas disponible.");
+
+  const amount=Number(product.price_fc||0);
+  const balance=Number(currentWallet?.balance||0);
+
+  if(balance<amount){
+    return toast("Votre solde est insuffisant. Rechargez votre compte puis attendez la validation.");
+  }
+
+  if(!confirm("Confirmer l'achat de "+code+" pour "+formatMoney(amount)+" FC ?"))return;
 
   const {error}=await db.rpc("request_vip_activation",{p_vip_code:code});
   if(error)return toast(error.message);
 
-  toast("Demande d'achat envoyée. Consultez vos produits pour voir son statut.");
-  await loadMyShopStats();
+  toast("Demande d'achat envoyée. Consultez vos VIP pour voir le statut.");
   await loadMyData();
+  await loadMyShopStats();
+  await loadPersonalTotals();
 }
 
 /* =====================================================
@@ -1427,7 +1384,7 @@ async function loadTeamData(){
   document.getElementById("lv3Members").textContent=level3.length;
   document.getElementById("teamMemberCount").textContent=members.length;
 
-  /* L'emplacement du texte explicatif reste vide. */
+  /* L'ancien texte de statut de l'équipe est volontairement laissé vide. */
   document.getElementById("salaryStatus").textContent="";
 }
 
@@ -1464,7 +1421,7 @@ async function showTeamDetails(){
     if(!group.length){html+='<div class="empty">Aucun membre à ce niveau.</div>';return;}
 
     group.forEach((member,index)=>{
-      const joined=member.joined_at?new Date(member.joined_at).toLocaleDateString("fr-FR"):"Date non disponible";
+      const joined=member.joined_at?kinshasaDateTime(member.joined_at):"Date non disponible";
       html+=`
         <div class="detail-member">
           <strong>${index+1}. ${safe(member.full_name||"Membre NOREVA")}</strong>
@@ -1539,6 +1496,7 @@ function applyPlatformSettings(){
     "Minimum : "+formatMoney(w.minimum_fc)+" CDF — Frais : "+Number(w.fee_percent)+" %";
 
   document.getElementById("withdrawAmount").min=Number(w.minimum_fc||5000);
+
   renderPaymentMethods();
 }
 
@@ -1579,10 +1537,50 @@ function showSupport(){
 }
 
 /* =====================================================
-   FORMULAIRES DÉPÔT ET RETRAIT
+   ENREGISTREMENT LOCAL DES INFORMATIONS DE RETRAIT
 ===================================================== */
 
-/* Recharge disponible toute la journée : aucune restriction horaire ici. */
+function withdrawalStorageKey(){
+  return currentUser?"noreva_withdrawal_account_"+currentUser.id:null;
+}
+
+function loadSavedWithdrawalAccount(){
+  if(!currentUser)return;
+  const key=withdrawalStorageKey();
+  if(!key)return;
+
+  try{
+    const saved=JSON.parse(localStorage.getItem(key)||"null");
+    if(!saved)return;
+
+    document.getElementById("withdrawMethod").value=saved.method||"";
+    document.getElementById("withdrawPhone").value=saved.phone||"";
+    document.getElementById("withdrawName").value=saved.name||"";
+  }catch(error){
+    console.warn("Informations de retrait sauvegardées illisibles",error);
+  }
+}
+
+function saveWithdrawalAccountLocally(){
+  if(!currentUser)return;
+
+  const key=withdrawalStorageKey();
+  const saved={
+    method:document.getElementById("withdrawMethod").value,
+    phone:document.getElementById("withdrawPhone").value.trim(),
+    name:document.getElementById("withdrawName").value.trim()
+  };
+
+  localStorage.setItem(key,JSON.stringify(saved));
+}
+
+["withdrawMethod","withdrawPhone","withdrawName"].forEach(id=>{
+  document.getElementById(id).addEventListener("change",saveWithdrawalAccountLocally);
+});
+
+/* =====================================================
+   FORMULAIRES DÉPÔT ET RETRAIT
+===================================================== */
 
 document.getElementById("depositForm").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -1594,9 +1592,6 @@ document.getElementById("depositForm").addEventListener("submit",async e=>{
 
   if(amount<6000)return toast("Le minimum de recharge est de 6 000 CDF.");
 
-  const button=e.target.querySelector("button[type='submit'],button:not([type])");
-  if(button)button.disabled=true;
-
   const {error}=await db.rpc("request_deposit",{
     p_amount:amount,
     p_payment_method:method,
@@ -1604,20 +1599,20 @@ document.getElementById("depositForm").addEventListener("submit",async e=>{
     p_transaction_reference:reference
   });
 
-  if(button)button.disabled=false;
   if(error)return toast(error.message);
 
   e.target.reset();
-  toast("Demande envoyée. Attendez la validation du paiement.");
+  toast("Demande envoyée. Votre solde augmentera après validation par l'équipe technique.");
 });
 
-/* Retrait : tous les jours de 09h00 à 18h00, heure de Kinshasa. */
-
+/* Nouveau gestionnaire retrait : horaires Kinshasa + mémorisation des coordonnées. */
 document.getElementById("withdrawForm").addEventListener("submit",async e=>{
   e.preventDefault();
 
-  if(!withdrawalOpenNow()){
-    return toast("Les retraits sont disponibles de 09h00 à 18h00, heure de Kinshasa. Heure actuelle : "+kinshasaTimeText());
+  if(!currentUser)return toast("Connectez-vous pour effectuer un retrait.");
+  if(!isWithdrawalTimeOpen()){
+    updateWithdrawalSchedule();
+    return toast("Les retraits sont disponibles tous les jours de 09h00 à 18h00, heure de Kinshasa.");
   }
 
   const amount=Number(document.getElementById("withdrawAmount").value);
@@ -1625,12 +1620,11 @@ document.getElementById("withdrawForm").addEventListener("submit",async e=>{
   const phone=document.getElementById("withdrawPhone").value.trim();
   const name=document.getElementById("withdrawName").value.trim();
 
-  const rules=platformSettings.withdrawal||DEFAULT_SETTINGS.withdrawal;
-  const minimum=Number(rules.minimum_fc||5000);
-  const feePercent=Number(rules.fee_percent??20);
+  const minimum=Number(platformSettings.withdrawal?.minimum_fc||5000);
+  const feePercent=Number(platformSettings.withdrawal?.fee_percent??20);
 
-  if(amount<minimum)return toast("Le minimum de retrait est de "+formatMoney(minimum)+" CDF.");
-  if(!method||!phone||!name)return toast("Veuillez compléter toutes les informations de retrait.");
+  if(amount<minimum)return toast("Le montant minimum est de "+formatMoney(minimum)+" CDF.");
+  if(!method||!phone||!name)return toast("Remplissez toutes les informations de retrait.");
 
   const fee=amount*feePercent/100;
   const confirmed=confirm(
@@ -1642,8 +1636,10 @@ document.getElementById("withdrawForm").addEventListener("submit",async e=>{
 
   if(!confirmed)return;
 
-  const button=e.target.querySelector("button[type='submit'],button:not([type])");
-  if(button)button.disabled=true;
+  saveWithdrawalAccountLocally();
+
+  const button=document.getElementById("withdrawSubmit");
+  button.disabled=true;
 
   const {error}=await db.rpc("request_withdrawal",{
     p_amount_fc:amount,
@@ -1652,92 +1648,79 @@ document.getElementById("withdrawForm").addEventListener("submit",async e=>{
     p_account_name:name
   });
 
-  if(button)button.disabled=false;
+  button.disabled=false;
+
   if(error)return toast(error.message);
 
-  /* Mémorise les coordonnées pour les prochaines demandes sur cet appareil. */
-  saveWithdrawalDetails(method,phone,name);
-
-  e.target.reset();
-  loadSavedWithdrawalDetails();
-  toast("Demande de retrait envoyée.");
+  document.getElementById("withdrawAmount").value="";
+  toast("Demande de retrait envoyée. Vos coordonnées ont été mémorisées sur cet appareil.");
 });
 
+setInterval(updateWithdrawalSchedule,30000);
+
 /* =====================================================
-   HISTORIQUE : TYPES DISTINCTS
+   HISTORIQUE : CATÉGORIES DISTINCTES
 ===================================================== */
 
-function transactionLabel(t){
-  const type=String(t.transaction_type||"").toLowerCase();
-  const description=String(t.description||"").toLowerCase();
+function transactionLabel(type){
+  const value=String(type||"").toLowerCase();
 
-  if(type==="deposit"||type.includes("deposit"))return "Dépôt";
-  if(type==="withdrawal"||type.includes("withdraw"))return "Retrait";
-  if(type==="earning"||type.includes("earning"))return "Revenu VIP";
-  if(type==="commission"||type.includes("commission"))return "Commission";
-  if(type==="adjustment"||type.includes("adjustment"))return "Ajustement";
+  if(value==="deposit"||value.includes("depot"))return "Dépôt";
+  if(value==="withdrawal"||value.includes("retrait"))return "Retrait";
+  if(value==="earning"||value.includes("revenu"))return "Revenu VIP";
+  if(value==="commission")return "Commission";
+  if(value==="bonus")return "Bonus";
+  if(value==="adjustment")return "Ajustement";
 
-  if(type==="bonus"||type.includes("bonus")){
-    if(description.includes("cadeau")||description.includes("gift")||description.includes("code")){
-      return "Code cadeau";
-    }
-    return "Bonus";
-  }
-
-  return t.transaction_type||"Transaction";
-}
-
-function transactionColor(label){
-  if(label==="Dépôt")return "#16853a";
-  if(label==="Retrait")return "#b73535";
-  if(label==="Code cadeau"||label==="Bonus")return "#a27600";
-  if(label==="Revenu VIP")return "#2368a5";
-  if(label==="Commission")return "#8054a6";
-  return "#555";
-}
-
-function statusLabel(status){
-  const s=String(status||"").toLowerCase();
-  const map={
-    completed:"Terminé",
-    paid:"Payé",
-    approved:"Validé",
-    validated:"Validé",
-    pending:"En attente",
-    rejected:"Rejeté",
-    cancelled:"Annulé",
-    missed:"Manqué"
-  };
-  return map[s]||status||"—";
+  return type||"Transaction";
 }
 
 async function loadHistory(){
   const container=document.getElementById("historyList");
   if(!currentUser)return;
 
-  const {data,error}=await db.from("wallet_transactions")
-    .select("*").eq("user_id",currentUser.id)
-    .order("created_at",{ascending:false}).limit(100);
+  const [txResult,giftResult]=await Promise.all([
+    db.from("wallet_transactions")
+      .select("*").eq("user_id",currentUser.id)
+      .order("created_at",{ascending:false}).limit(100),
+    db.from("gift_code_claims")
+      .select("*").eq("user_id",currentUser.id)
+  ]);
 
-  if(error){
+  if(txResult.error){
     container.innerHTML='<div class="empty">Historique indisponible pour le moment.</div>';
     return;
   }
-  if(!data?.length){
+
+  const data=txResult.data||[];
+  const gifts=giftResult.error?[]:(giftResult.data||[]);
+
+  if(!data.length){
     container.innerHTML='<div class="empty">Aucune transaction pour le moment.</div>';
     return;
   }
 
   container.innerHTML=data.map(t=>{
-    const label=transactionLabel(t);
-    const color=transactionColor(label);
+    const type=String(t.transaction_type||"").toLowerCase();
+    let label=transactionLabel(type);
+
+    if(type==="bonus"){
+      const amount=Number(t.amount||0);
+      const time=new Date(t.created_at||0).getTime();
+      const match=gifts.some(g=>{
+        const giftAmount=Number(g.amount||0);
+        const giftDate=new Date(g.claimed_at||g.created_at||0).getTime();
+        return giftAmount===amount && giftDate && Math.abs(time-giftDate)<15*60*1000;
+      });
+      label=match?"Code cadeau":"Bonus";
+    }
+
     return `
       <div class="history-item">
         <div>
-          <strong style="color:${color}">${safe(label)}</strong>
-          <div class="muted">${t.created_at?new Date(t.created_at).toLocaleString("fr-FR"):""}</div>
-          <small>${safe(statusLabel(t.status))}</small>
-          ${t.description?'<div class="muted">'+safe(t.description)+'</div>':""}
+          <strong>${safe(label)}</strong>
+          <div class="muted">${t.created_at?kinshasaDateTime(t.created_at):""}</div>
+          <small>${safe(t.status||"")}</small>
         </div>
         <strong>CDF ${formatMoney(t.amount)}</strong>
       </div>`;
@@ -1748,76 +1731,64 @@ async function loadHistory(){
    MOT DE PASSE : ANCIEN + NOUVEAU + CONFIRMATION
 ===================================================== */
 
-async function showPasswordChange(){
-  if(!currentUser)return toast("Connectez-vous d'abord.");
-
+function showPasswordChange(){
   document.getElementById("modalTitle").textContent="Modifier mon mot de passe";
   document.getElementById("modalContent").innerHTML=`
-    <form id="changePasswordForm">
+    <form id="passwordChangeForm">
       <label>Mot de passe actuel</label>
-      <input id="currentPassword" type="password" minlength="6" autocomplete="current-password" required>
-
+      <input id="oldPassword" type="password" autocomplete="current-password" required>
       <label>Nouveau mot de passe</label>
       <input id="newPassword" type="password" minlength="6" autocomplete="new-password" required>
-
       <label>Confirmer le nouveau mot de passe</label>
       <input id="confirmNewPassword" type="password" minlength="6" autocomplete="new-password" required>
-
-      <button class="gold-btn primary-full" id="changePasswordButton">
-        <i class="fa-solid fa-key"></i> Modifier le mot de passe
-      </button>
-    </form>
-    <p class="small-help">Après la modification, utilisez le nouveau mot de passe lors de votre prochaine connexion.</p>
-  `;
+      <button class="gold-btn primary-full" id="passwordChangeButton">Modifier le mot de passe</button>
+    </form>`;
 
   document.getElementById("detailsModal").classList.add("show");
 
-  document.getElementById("changePasswordForm").addEventListener("submit",submitPasswordChange);
-}
+  document.getElementById("passwordChangeForm").addEventListener("submit",async e=>{
+    e.preventDefault();
 
-async function submitPasswordChange(event){
-  event.preventDefault();
+    const oldPassword=document.getElementById("oldPassword").value;
+    const newPassword=document.getElementById("newPassword").value;
+    const confirmPassword=document.getElementById("confirmNewPassword").value;
+    const button=document.getElementById("passwordChangeButton");
 
-  const currentPassword=document.getElementById("currentPassword").value;
-  const newPassword=document.getElementById("newPassword").value;
-  const confirmation=document.getElementById("confirmNewPassword").value;
-  const button=document.getElementById("changePasswordButton");
+    if(newPassword.length<6)return toast("Le nouveau mot de passe doit contenir au moins 6 caractères.");
+    if(newPassword!==confirmPassword)return toast("Les nouveaux mots de passe ne correspondent pas.");
+    if(newPassword===oldPassword)return toast("Choisissez un mot de passe différent de l'ancien.");
 
-  if(newPassword.length<6)return toast("Le nouveau mot de passe doit contenir au moins 6 caractères.");
-  if(newPassword!==confirmation)return toast("Les nouveaux mots de passe ne correspondent pas.");
-  if(newPassword===currentPassword)return toast("Choisissez un mot de passe différent de l'ancien.");
+    const phone=currentUser?.phone||currentProfile?.phone;
+    if(!phone)return toast("Numéro de téléphone introuvable pour vérifier votre mot de passe actuel.");
 
-  const phone=currentProfile?.phone||currentUser.phone;
-  if(!phone)return toast("Numéro du compte introuvable. Contactez l'assistance.");
+    button.disabled=true;
+    button.textContent="Vérification...";
 
-  button.disabled=true;
-  button.textContent="Vérification en cours...";
+    const {error:loginError}=await db.auth.signInWithPassword({
+      phone,
+      password:oldPassword
+    });
 
-  /* Vérifie d'abord le mot de passe actuel en réauthentifiant le membre. */
-  const {error:authError}=await db.auth.signInWithPassword({
-    phone,
-    password:currentPassword
-  });
+    if(loginError){
+      button.disabled=false;
+      button.textContent="Modifier le mot de passe";
+      return toast("Votre mot de passe actuel est incorrect.");
+    }
 
-  if(authError){
+    const {error:updateError}=await db.auth.updateUser({password:newPassword});
+
     button.disabled=false;
-    button.innerHTML='<i class="fa-solid fa-key"></i> Modifier le mot de passe';
-    return toast("Le mot de passe actuel est incorrect.");
-  }
+    button.textContent="Modifier le mot de passe";
 
-  const {error:updateError}=await db.auth.updateUser({password:newPassword});
+    if(updateError)return toast(updateError.message);
 
-  button.disabled=false;
-  button.innerHTML='<i class="fa-solid fa-key"></i> Modifier le mot de passe';
-
-  if(updateError)return toast(updateError.message);
-
-  closeModal();
-  toast("Mot de passe modifié avec succès. Utilisez le nouveau mot de passe à la prochaine connexion.");
+    closeModal();
+    toast("Mot de passe modifié. Utilisez le nouveau mot de passe lors de votre prochaine connexion.");
+  });
 }
 
 /* =====================================================
-   CODES CADEAUX : MEMBRES
+   CODES CADEAUX : ESPACE MEMBRE
 ===================================================== */
 
 function showGiftCode(){
@@ -1830,7 +1801,7 @@ function showGiftCode(){
       <h3>Recevoir un bonus</h3>
       <p class="small-help">Saisissez le code cadeau communiqué par l'administration. Chaque code peut être utilisé une seule fois par membre.</p>
 
-      <form id="giftRedeemForm" onsubmit="redeemGiftCode(event)">
+      <form id="giftRedeemForm">
         <label>Votre code cadeau</label>
         <input id="giftRedeemInput" type="text" maxlength="40" placeholder="Entrez votre code ici" autocomplete="off" required>
         <button class="gold-btn primary-full" id="giftRedeemButton">
@@ -1845,6 +1816,8 @@ function showGiftCode(){
   `;
 
   document.getElementById("detailsModal").classList.add("show");
+
+  document.getElementById("giftRedeemForm").addEventListener("submit",redeemGiftCode);
 }
 
 async function redeemGiftCode(event){
@@ -1866,10 +1839,7 @@ async function redeemGiftCode(event){
   button.disabled=false;
   button.innerHTML='<i class="fa-solid fa-gift"></i> Réclamer mon bonus';
 
-  if(error){
-    toast(String(error.message||"Erreur lors de la réclamation."));
-    return;
-  }
+  if(error)return toast(error.message);
 
   const amount=Number(data||0);
 
@@ -1893,7 +1863,7 @@ async function redeemGiftCode(event){
 }
 
 /* =====================================================
-   ADMIN : CRÉER UN CODE CADEAU
+   ADMINISTRATION : CRÉATION ET SUIVI DES CODES CADEAUX
 ===================================================== */
 
 document.getElementById("adminGiftForm").addEventListener("submit",async event=>{
@@ -1949,7 +1919,7 @@ document.getElementById("adminGiftForm").addEventListener("submit",async event=>
       <div class="admin-meta">
         Montant : <strong>${formatMoney(amount)} FC</strong><br>
         Maximum de bénéficiaires : <strong>${formatMoney(maxUses)}</strong><br>
-        Expiration : <strong>${expiresAt?new Date(expiresAt).toLocaleString("fr-FR",{timeZone:"Africa/Kinshasa"}):"Aucune"}</strong>
+        Expiration : <strong>${expiresAt?kinshasaDateTime(expiresAt):"Aucune"}</strong>
       </div>
       <button type="button" class="gold-btn primary-full" style="margin-top:12px" onclick="copyText('${safe(code)}')">
         <i class="fa-regular fa-copy"></i> Copier le code
@@ -1962,10 +1932,6 @@ document.getElementById("adminGiftForm").addEventListener("submit",async event=>
   toast("Code cadeau créé : "+code);
 });
 
-/* =====================================================
-   ADMIN : LISTE DES CODES, RESTANTS ET BÉNÉFICIAIRES
-===================================================== */
-
 async function loadAdminGiftCodes(){
   if(!isAdmin())return;
 
@@ -1973,81 +1939,74 @@ async function loadAdminGiftCodes(){
   container.innerHTML='<div class="admin-empty">Chargement des codes cadeaux...</div>';
 
   const {data,error}=await db.from("gift_codes")
-    .select("id,code,amount,max_uses,used_count,expires_at,is_active,created_at")
+    .select("*")
     .order("created_at",{ascending:false});
 
   if(error){
-    container.innerHTML='<div class="admin-empty">Impossible de lire les codes : '+safe(error.message)+'</div>';
+    container.innerHTML='<div class="admin-empty">Impossible de charger les codes : '+safe(error.message)+'</div>';
     return;
   }
 
-  if(!data?.length){
+  const codes=data||[];
+  if(!codes.length){
     container.innerHTML='<div class="admin-empty">Aucun code cadeau créé.</div>';
     return;
   }
 
-  const now=new Date();
+  let html="";
 
-  container.innerHTML=data.map(g=>{
-    const used=Number(g.used_count||0);
-    const max=Number(g.max_uses||0);
-    const remaining=Math.max(0,max-used);
-    const percentage=max>0?Math.min(100,used/max*100):0;
-    const expired=g.expires_at?new Date(g.expires_at)<=now:false;
-    const active=g.is_active===true&&!expired&&remaining>0;
-    const status=expired?"Expiré":!g.is_active?"Désactivé":remaining<=0?"Complet":"Actif";
-    const expiry=g.expires_at
-      ?new Date(g.expires_at).toLocaleString("fr-FR",{timeZone:"Africa/Kinshasa"})
-      :"Aucune expiration";
+  for(const code of codes){
+    const {data:claims,error:claimsError}=await db.from("gift_code_claims")
+      .select("*")
+      .eq("gift_code_id",code.id);
 
-    return `
-      <div class="gift-box">
+    const claimed=Number(code.used_count||0);
+    const maximum=Number(code.max_uses||0);
+    const remaining=Math.max(0,maximum-claimed);
+    const expired=code.expires_at && new Date(code.expires_at)<=new Date();
+
+    let status="Actif";
+    let badge="green";
+
+    if(!code.is_active){status="Désactivé";badge="red";}
+    else if(expired){status="Expiré";badge="red";}
+    else if(remaining===0){status="Épuisé";badge="gold";}
+
+    html+=`
+      <div class="admin-card">
         <div class="admin-card-head">
-          <div>
-            <div class="gift-code-value">${safe(g.code)}</div>
-            <span class="badge ${active?"green":expired||remaining<=0?"red":"gold"}">${status}</span>
-          </div>
-          <strong>${formatMoney(g.amount)} FC</strong>
+          <strong>${safe(code.code)}</strong>
+          <span class="badge ${badge}">${status}</span>
         </div>
-
-        <div class="gift-metrics">
-          <div class="gift-metric"><strong>${formatMoney(max)}</strong><small>Maximum</small></div>
-          <div class="gift-metric"><strong>${formatMoney(used)}</strong><small>Réclamés</small></div>
-          <div class="gift-metric"><strong>${formatMoney(remaining)}</strong><small>Restants</small></div>
-        </div>
-
-        <div class="gift-progress"><span style="width:${percentage}%"></span></div>
-
         <div class="admin-meta">
-          Expiration : <strong>${safe(expiry)}</strong><br>
-          Création : ${g.created_at?new Date(g.created_at).toLocaleString("fr-FR",{timeZone:"Africa/Kinshasa"}):"—"}
+          Montant par bénéficiaire : <b>${formatMoney(code.amount)} FC</b><br>
+          Bénéficiaires maximum : <b>${formatMoney(maximum)}</b><br>
+          Déjà réclamé : <b>${formatMoney(claimed)}</b><br>
+          Places restantes : <b>${formatMoney(remaining)}</b><br>
+          Expiration : <b>${code.expires_at?kinshasaDateTime(code.expires_at):"Aucune expiration"}</b><br>
+          Création : ${code.created_at?kinshasaDateTime(code.created_at):"—"}
+          ${claimsError?'<br><span style="color:#a33">Liste des réclamations indisponible.</span>':""}
         </div>
-
         <div class="admin-actions">
-          <button class="admin-blue" onclick="showGiftClaims('${safe(g.id)}','${safe(g.code)}')">
-            Voir les bénéficiaires
-          </button>
-          <button class="admin-gold" onclick="copyText('${safe(g.code)}')">
-            Copier le code
-          </button>
+          <button class="admin-blue" onclick="showGiftClaims('${safe(code.id)}','${safe(code.code)}')">Voir les bénéficiaires (${claimed})</button>
         </div>
-      </div>
-    `;
-  }).join("");
+      </div>`;
+  }
+
+  container.innerHTML=html;
 }
 
-async function showGiftClaims(giftId,giftCode){
+async function showGiftClaims(giftId,code){
   if(!isAdmin())return;
 
   const box=document.getElementById("modalContent");
-  document.getElementById("modalTitle").textContent="Réclamations : "+giftCode;
+  document.getElementById("modalTitle").textContent="Réclamations — "+code;
   box.innerHTML='<div class="empty">Chargement des bénéficiaires...</div>';
   document.getElementById("detailsModal").classList.add("show");
 
   const {data:claims,error}=await db.from("gift_code_claims")
-    .select("id,user_id,amount,claimed_at")
-    .eq("gift_code_id",giftId)
-    .order("claimed_at",{ascending:false});
+    .select("*")
+    .eq("gift_code_id",giftId);
 
   if(error){
     box.innerHTML='<div class="empty">Impossible de charger les bénéficiaires : '+safe(error.message)+'</div>';
@@ -2055,28 +2014,27 @@ async function showGiftClaims(giftId,giftCode){
   }
 
   if(!claims?.length){
-    box.innerHTML='<div class="empty">Aucun membre n'a encore réclamé ce code.</div>';
+    box.innerHTML='<div class="empty">Aucun membre n’a encore réclamé ce code.</div>';
     return;
   }
 
   const ids=[...new Set(claims.map(c=>c.user_id))];
-  const {data:profiles,error:profileError}=await db.from("profiles")
+  const {data:profiles, error:profileError}=await db.from("profiles")
     .select("id,full_name,phone")
     .in("id",ids);
 
-  if(profileError)console.warn("Profils des bénéficiaires:",profileError);
+  const people=profiles||[];
 
-  box.innerHTML=claims.map((c,index)=>{
-    const member=(profiles||[]).find(p=>p.id===c.user_id)||{};
+  box.innerHTML=claims.map((claim,index)=>{
+    const person=people.find(p=>p.id===claim.user_id)||{};
     return `
       <div class="detail-member">
-        <strong>${index+1}. ${safe(member.full_name||"Membre")}</strong>
-        <div>Téléphone : ${safe(member.phone||"—")}</div>
-        <div>Bonus reçu : ${formatMoney(c.amount)} FC</div>
-        <div>Date : ${c.claimed_at?new Date(c.claimed_at).toLocaleString("fr-FR",{timeZone:"Africa/Kinshasa"}):"—"}</div>
-      </div>
-    `;
-  }).join("");
+        <strong>${index+1}. ${safe(person.full_name||"Membre")}</strong>
+        <div>Téléphone : ${safe(person.phone||"Non disponible")}</div>
+        <div>Montant reçu : CDF ${formatMoney(claim.amount)}</div>
+        <div>Date : ${safe(kinshasaDateTime(claim.claimed_at||claim.created_at))}</div>
+      </div>`;
+  }).join("")+(profileError?'<p class="small-help">Certains profils n’ont pas pu être chargés.</p>':"");
 }
 
 /* =====================================================
@@ -2097,10 +2055,7 @@ function openAdminTab(tab){
   document.querySelectorAll(".admin-section").forEach(s=>s.classList.remove("active"));
   document.getElementById("admin-"+tab).classList.add("active");
 
-  if(tab==="dashboard"){
-    loadAdminOverview();
-    loadAdminFinancialStats();
-  }
+  if(tab==="dashboard")loadAdminOverview();
   if(tab==="members")loadAdminMembers();
   if(tab==="deposits")loadAdminDeposits();
   if(tab==="withdrawals")loadAdminWithdrawals();
@@ -2110,8 +2065,51 @@ function openAdminTab(tab){
 }
 
 /* =====================================================
-   ADMIN : TABLEAU DE BORD
+   ADMIN : STATISTIQUES FINANCIÈRES
 ===================================================== */
+
+function isValidatedStatus(status){
+  return ["approved","validated","completed","paid","success","successful"].includes(String(status||"").toLowerCase());
+}
+
+async function loadAdminFinancialStats(){
+  const [depositResult,withdrawalResult]=await Promise.all([
+    db.from("deposits").select("amount_fc,status,created_at"),
+    db.from("withdrawals").select("amount_fc,status,created_at")
+  ]);
+
+  if(depositResult.error){
+    console.error("Statistiques dépôts :",depositResult.error);
+    document.getElementById("adminTotalDeposits").textContent="—";
+    document.getElementById("adminDailyDeposits").textContent="—";
+  }else{
+    const rows=depositResult.data||[];
+    const valid=rows.filter(d=>isValidatedStatus(d.status));
+    const total=valid.reduce((s,d)=>s+Number(d.amount_fc||0),0);
+    const today=kinshasaDateKey(new Date());
+    const daily=valid.filter(d=>kinshasaDateKey(d.created_at)===today)
+      .reduce((s,d)=>s+Number(d.amount_fc||0),0);
+
+    document.getElementById("adminTotalDeposits").textContent=formatMoney(total)+" FC";
+    document.getElementById("adminDailyDeposits").textContent=formatMoney(daily)+" FC";
+  }
+
+  if(withdrawalResult.error){
+    console.error("Statistiques retraits :",withdrawalResult.error);
+    document.getElementById("adminTotalWithdrawals").textContent="—";
+    document.getElementById("adminDailyWithdrawals").textContent="—";
+  }else{
+    const rows=withdrawalResult.data||[];
+    const paid=rows.filter(w=>isValidatedStatus(w.status));
+    const total=paid.reduce((s,w)=>s+Number(w.amount_fc||0),0);
+    const today=kinshasaDateKey(new Date());
+    const daily=paid.filter(w=>kinshasaDateKey(w.created_at)===today)
+      .reduce((s,w)=>s+Number(w.amount_fc||0),0);
+
+    document.getElementById("adminTotalWithdrawals").textContent=formatMoney(total)+" FC";
+    document.getElementById("adminDailyWithdrawals").textContent=formatMoney(daily)+" FC";
+  }
+}
 
 async function loadAdminOverview(){
   if(!isAdmin())return;
@@ -2131,84 +2129,8 @@ async function loadAdminOverview(){
     withdrawals.error?"—":withdrawals.count;
   document.getElementById("adminCountVIP").textContent=
     vips.error?"—":vips.count;
-}
 
-/* Chargement paginé pour éviter de ne compter que les premières lignes. */
-
-async function fetchAllAdminRows(table,columns){
-  let all=[];
-  let start=0;
-  const batchSize=1000;
-
-  while(true){
-    const {data,error}=await db.from(table)
-      .select(columns)
-      .order("created_at",{ascending:false})
-      .range(start,start+batchSize-1);
-
-    if(error)return {data:null,error};
-
-    all=all.concat(data||[]);
-    if(!data||data.length<batchSize)break;
-
-    start+=batchSize;
-    if(start>100000)break;
-  }
-
-  return {data:all,error:null};
-}
-
-/* Totaux financiers globaux et journaliers, heure de Kinshasa. */
-
-async function loadAdminFinancialStats(){
-  if(!isAdmin())return;
-
-  const ids=[
-    "adminTotalDeposits","adminTotalWithdrawals",
-    "adminDailyDeposits","adminDailyWithdrawals"
-  ];
-  ids.forEach(id=>document.getElementById(id).textContent="...");
-
-  const [depResult,withResult]=await Promise.all([
-    fetchAllAdminRows("deposits","amount_fc,status,created_at"),
-    fetchAllAdminRows("withdrawals","amount_fc,status,created_at")
-  ]);
-
-  if(depResult.error){
-    console.error("Statistiques dépôts:",depResult.error);
-    document.getElementById("adminTotalDeposits").textContent="—";
-    document.getElementById("adminDailyDeposits").textContent="—";
-  }else{
-    const approved=(depResult.data||[]).filter(x=>
-      ["approved","validated","completed","paid","success","successful"].includes(String(x.status||"").toLowerCase())
-    );
-    const todayStart=new Date(kinshasaDayStart());
-
-    const total=approved.reduce((s,x)=>s+Number(x.amount_fc||0),0);
-    const daily=approved.filter(x=>x.created_at&&new Date(x.created_at)>=todayStart)
-      .reduce((s,x)=>s+Number(x.amount_fc||0),0);
-
-    document.getElementById("adminTotalDeposits").textContent="CDF "+formatMoney(total);
-    document.getElementById("adminDailyDeposits").textContent="CDF "+formatMoney(daily);
-  }
-
-  if(withResult.error){
-    console.error("Statistiques retraits:",withResult.error);
-    document.getElementById("adminTotalWithdrawals").textContent="—";
-    document.getElementById("adminDailyWithdrawals").textContent="—";
-  }else{
-    const paid=(withResult.data||[]).filter(x=>
-      ["paid","completed","approved","validated","success","successful"].includes(String(x.status||"").toLowerCase())
-    );
-    const todayStart=new Date(kinshasaDayStart());
-
-    const total=paid.reduce((s,x)=>s+Number(x.amount_fc||0),0);
-    const daily=paid.filter(x=>x.created_at&&new Date(x.created_at)>=todayStart)
-      .reduce((s,x)=>s+Number(x.amount_fc||0),0);
-
-    document.getElementById("adminTotalWithdrawals").textContent="CDF "+formatMoney(total);
-    document.getElementById("adminDailyWithdrawals").textContent="CDF "+formatMoney(daily);
-  }
+  await loadAdminFinancialStats();
 }
 
 /* =====================================================
@@ -2377,12 +2299,10 @@ async function showAdminMember(userId){
         <strong>${safe(v.vip_code)}</strong>
         <div>Statut : ${safe(v.status)}</div>
         <div>Prix : CDF ${formatMoney(v.purchase_price_fc)}</div>
-        <div>Activation : ${v.activated_at?new Date(v.activated_at).toLocaleString("fr-FR"):"—"}</div>
-        <div>Expiration : ${v.expires_at?new Date(v.expires_at).toLocaleString("fr-FR"):"—"}</div>
+        <div>Activation : ${v.activated_at?kinshasaDateTime(v.activated_at):"—"}</div>
+        <div>Expiration : ${v.expires_at?kinshasaDateTime(v.expires_at):"—"}</div>
       </div>`).join(""):'<p class="muted">Aucune activation VIP.</p>'}
-    <div class="admin-note">
-      Pour des raisons de sécurité, le mot de passe actuel n'est pas visible. Une réinitialisation par l'administrateur nécessite une fonction serveur sécurisée.
-    </div>
+    <div class="admin-note">Les mots de passe ne peuvent pas être affichés en clair. Une réinitialisation administrative doit être réalisée par une fonction serveur sécurisée.</div>
   `;
 }
 
@@ -2432,7 +2352,7 @@ async function loadAdminDeposits(){
           Paiement : ${safe(d.payment_method)}<br>
           Téléphone expéditeur : ${safe(d.sender_phone)}<br>
           Référence : ${safe(d.transaction_reference)}<br>
-          Date : ${d.created_at?new Date(d.created_at).toLocaleString("fr-FR"):"—"}<br>
+          Date : ${d.created_at?kinshasaDateTime(d.created_at):"—"}<br>
           ${d.admin_note?"Note : "+safe(d.admin_note):""}
           ${d.payment_proof_url?'<br><a target="_blank" rel="noopener" href="'+safe(d.payment_proof_url)+'">Voir la preuve de paiement</a>':""}
         </div>
@@ -2463,7 +2383,8 @@ async function adminReviewDeposit(depositId,approve){
   toast(data||"Dépôt traité.");
   await loadAdminDeposits();
   await loadAdminOverview();
-  await loadAdminFinancialStats();
+
+  if(currentUser)await loadMyData();
 }
 
 /* =====================================================
@@ -2514,7 +2435,7 @@ async function loadAdminWithdrawals(){
           Mode de paiement : ${safe(w.payment_method)}<br>
           Numéro de réception : ${safe(w.phone_number)}<br>
           Titulaire : ${safe(w.account_name)}<br>
-          Date : ${w.created_at?new Date(w.created_at).toLocaleString("fr-FR"):"—"}<br>
+          Date : ${w.created_at?kinshasaDateTime(w.created_at):"—"}<br>
           ${w.admin_note?"Note : "+safe(w.admin_note):""}
         </div>
         ${pending?`
@@ -2551,7 +2472,6 @@ async function adminReviewWithdrawal(withdrawalId,approve){
   toast(data||"Retrait traité.");
   await loadAdminWithdrawals();
   await loadAdminOverview();
-  await loadAdminFinancialStats();
 }
 
 /* =====================================================
@@ -2566,7 +2486,7 @@ async function loadAdminVIP(){
 
   const {data,error}=await db.from("vip_products").select("*").order("price_fc");
   if(error){
-    container.innerHTML='<div class="admin-empty">Impossible de lire les produits VIP : '+safe(error.message)+'<br><br>Une autorisation de lecture administrative peut manquer pour les produits désactivés.</div>';
+    container.innerHTML='<div class="admin-empty">Impossible de lire les produits VIP : '+safe(error.message)+'</div>';
     return;
   }
 
@@ -2580,7 +2500,7 @@ async function loadAdminVIP(){
   container.innerHTML=adminVIPCache.map(p=>`
     <div class="admin-card">
       <div class="admin-card-head">
-        <strong>${safe(p.vip_code)} — ${safe(beautyProducts[p.vip_code]?.name||p.name||"Produit VIP")}</strong>
+        <strong>${safe(p.vip_code)} — ${safe(p.name||"Produit VIP")}</strong>
         <span class="badge ${p.is_active?'green':'red'}">${p.is_active?'Actif':'Désactivé'}</span>
       </div>
       <div class="admin-meta">
@@ -2605,7 +2525,7 @@ function adminEditVIP(id){
   document.getElementById("modalContent").innerHTML=`
     <form id="adminVipForm">
       <label>Nom du produit</label>
-      <input id="vipEditName" value="${safe(beautyProducts[p.vip_code]?.name||p.name||"")}" required>
+      <input id="vipEditName" value="${safe(p.name||"")}" required>
       <div class="vip-edit-grid">
         <div><label>Prix FC</label><input id="vipEditPrice" type="number" min="1" value="${Number(p.price_fc)}" required></div>
         <div><label>Revenu quotidien</label><input id="vipEditDaily" type="number" min="0" value="${Number(p.daily_income_fc)}" required></div>
