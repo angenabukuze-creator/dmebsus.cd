@@ -75,46 +75,6 @@ label{font-size:14px;font-weight:bold}
 .home-summary-card span{display:block;color:#777;font-size:12px}
 .home-summary-card strong{display:block;font-size:18px;margin-top:9px;overflow-wrap:anywhere}
 
-/* MODES DE PAIEMENT SUR L'ACCUEIL */
-.home-payment-panel{
-  background:white;
-  margin:14px;
-  padding:18px;
-  border-radius:15px;
-  box-shadow:0 2px 10px #0000000a;
-}
-.home-payment-heading{
-  display:flex;
-  align-items:center;
-  gap:10px;
-  margin-bottom:5px;
-}
-.home-payment-heading i{
-  width:40px;
-  height:40px;
-  border-radius:11px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  background:#fff1c5;
-  color:#9a7000;
-  font-size:19px;
-}
-.home-payment-heading h3{
-  font-size:17px;
-  margin:0;
-}
-.home-payment-description{
-  color:#777;
-  font-size:12px;
-  line-height:1.5;
-  margin:8px 0 14px;
-}
-.home-payment-button{
-  width:100%;
-  margin-top:10px;
-}
-
 /* MARCHÉ */
 .market-summary{padding:20px 14px 8px;text-align:center}
 .market-summary h2{font-size:23px;font-weight:normal;margin:8px 0 20px}
@@ -188,15 +148,6 @@ label{font-size:14px;font-weight:bold}
 .service-icon{width:50px;height:50px;border-radius:12px;display:flex;justify-content:center;align-items:center;color:white;font-size:22px;flex-shrink:0}
 .service-row strong{font-size:15px;flex:1}
 .service-row .arrow{color:#888;font-size:21px}
-.service-section-label{
-  margin:24px 0 8px;
-  padding:10px 0;
-  border-bottom:2px solid #f0d88e;
-  color:#9a7000;
-  font-weight:bold;
-  font-size:13px;
-  letter-spacing:.5px;
-}
 
 /* PAIEMENTS */
 .payment-box{padding:15px;background:#fff8e5;border:1px solid #f1d98c;border-radius:12px;margin:14px 0 18px}
@@ -387,22 +338,6 @@ label{font-size:14px;font-weight:bold}
     </div>
   </div>
 
-  <!-- NOUVEAU : PAIEMENTS SUR L'ACCUEIL -->
-  <div class="home-payment-panel">
-    <div class="home-payment-heading">
-      <i class="fa-solid fa-building-columns"></i>
-      <h3>Modes de paiement officiels</h3>
-    </div>
-    <p class="home-payment-description">
-      Retrouvez ici les numéros officiels pour effectuer vos rechargements NOREVA LIFE.
-      Vérifiez le bénéficiaire avant d'envoyer votre paiement.
-    </p>
-    <div id="homePaymentMethods"></div>
-    <button class="gold-btn home-payment-button" onclick="openPage('depositPage')">
-      <i class="fa-solid fa-wallet"></i> Faire une recharge
-    </button>
-  </div>
-
   <div class="card">
     <h3>Découvrez <span class="brand-name">NOREVA LIFE</span></h3>
     <p><i class="fa-solid fa-droplet" style="color:#d9a900"></i> Huiles de beauté</p>
@@ -548,34 +483,6 @@ label{font-size:14px;font-weight:bold}
       <div class="service-icon" style="background:#08c653"><i class="fa-solid fa-headset"></i></div>
       <strong>Service client</strong><span class="arrow">›</span>
     </div>
-
-    <!-- NOUVEAU : GROUPES OFFICIELS DANS MOI -->
-    <div class="service-section-label">
-      <i class="fa-solid fa-users"></i> COMMUNAUTÉ OFFICIELLE
-    </div>
-
-    <div class="service-row" onclick="openOfficialLink('whatsapp')">
-      <div class="service-icon" style="background:#08c653"><i class="fa-brands fa-whatsapp"></i></div>
-      <strong>Groupe WhatsApp officiel</strong>
-      <span class="arrow">↗</span>
-    </div>
-
-    <div class="service-row" onclick="openOfficialLink('telegram')">
-      <div class="service-icon" style="background:#229ed9"><i class="fa-brands fa-telegram"></i></div>
-      <strong>Groupe Telegram officiel</strong>
-      <span class="arrow">↗</span>
-    </div>
-
-    <div class="service-row" onclick="openOfficialLink('channel')">
-      <div class="service-icon" style="background:#229ed9"><i class="fa-brands fa-telegram"></i></div>
-      <strong>Chaîne Telegram NOREVA LIFE</strong>
-      <span class="arrow">↗</span>
-    </div>
-
-    <div class="service-section-label">
-      <i class="fa-solid fa-mobile-screen"></i> AUTRES SERVICES
-    </div>
-
     <div class="service-row" onclick="showInfo('Télécharger l’application','Le lien de téléchargement sera ajouté lorsqu’il sera disponible.')">
       <div class="service-icon" style="background:#087fe5"><i class="fa-solid fa-mobile-screen-button"></i></div>
       <strong>Télécharger l’application</strong><span class="arrow">›</span>
@@ -1549,8 +1456,6 @@ function showWeeklySalary(){
    PARAMÈTRES PUBLICS ET PAIEMENTS
 ===================================================== */
 
-/* Cette fonction affiche les mêmes numéros sur l'accueil
-   et dans la page Rechargement. */
 function renderPaymentMethods(){
   const p=platformSettings.payments||DEFAULT_SETTINGS.payments;
   const items=[
@@ -1559,62 +1464,23 @@ function renderPaymentMethods(){
     {key:"mpesa",name:"M-Pesa",logo:"M",cls:"mpesa-logo"}
   ];
 
-  const html=items.map(item=>{
+  document.getElementById("paymentMethods").innerHTML=items.map(item=>{
     let value=p[item.key];
     if(typeof value==="string")value={number:value,holder:""};
     value=value||{};
-
-    const number=String(value.number||"");
-    const holder=String(value.holder||"");
-
     return `
       <div class="operator-card">
         <div class="operator-logo ${item.cls}">${item.logo}</div>
         <div class="operator-info">
           <strong>${item.name}</strong>
-          <span>Titulaire : ${safe(holder||"Non renseigné")}</span>
-          <span class="operator-number">${safe(number||"Numéro à configurer")}</span>
+          <span>Titulaire : ${safe(value.holder||"")}</span>
+          <span class="operator-number">${safe(value.number||"Numéro à configurer")}</span>
         </div>
-        <button class="copy-payment" onclick="copyText('${safe(number)}')">
+        <button class="copy-payment" onclick="copyText('${safe(value.number||"")}')">
           <i class="fa-regular fa-copy"></i> Copier
         </button>
       </div>`;
   }).join("");
-
-  const homeContainer=document.getElementById("homePaymentMethods");
-  const depositContainer=document.getElementById("paymentMethods");
-
-  if(homeContainer)homeContainer.innerHTML=html;
-  if(depositContainer)depositContainer.innerHTML=html;
-}
-
-/* Ouvre un groupe officiel depuis la rubrique Moi. */
-function openOfficialLink(type){
-  const assistance=platformSettings.assistance||DEFAULT_SETTINGS.assistance;
-
-  const links={
-    whatsapp:assistance.whatsapp,
-    telegram:assistance.telegram,
-    channel:assistance.channel
-  };
-
-  const url=links[type];
-
-  if(!url){
-    toast("Ce lien n'est pas encore configuré.");
-    return;
-  }
-
-  try{
-    const parsed=new URL(url);
-    if(parsed.protocol!=="https:"){
-      toast("Lien non valide.");
-      return;
-    }
-    window.open(parsed.href,"_blank","noopener,noreferrer");
-  }catch(error){
-    toast("Le lien est invalide. Contactez l'administration.");
-  }
 }
 
 function applyPlatformSettings(){
@@ -1654,16 +1520,16 @@ async function loadPlatformSettings(){
 function showSupport(){
   const a=platformSettings.assistance||DEFAULT_SETTINGS.assistance;
   const items=[
-    {url:a.whatsapp,label:"Groupe WhatsApp officiel",icon:"fa-brands fa-whatsapp"},
-    {url:a.telegram,label:"Groupe Telegram officiel",icon:"fa-brands fa-telegram"},
+    {url:a.whatsapp,label:"Groupe WhatsApp",icon:"fa-brands fa-whatsapp"},
+    {url:a.telegram,label:"Assistance Telegram",icon:"fa-brands fa-telegram"},
     {url:a.channel,label:"Canal NOREVA LIFE",icon:"fa-brands fa-telegram"}
   ];
 
   document.getElementById("modalTitle").textContent="Service client "+(platformSettings.platform.name||"NOREVA LIFE");
   document.getElementById("modalContent").innerHTML=
-    '<p>Rejoignez nos espaces officiels pour obtenir de l’assistance et suivre les informations de NOREVA LIFE.</p>'+
+    '<p>Rejoignez nos espaces officiels pour obtenir de l’assistance.</p>'+
     items.map(x=>x.url?`
-      <p><a href="${safe(x.url)}" target="_blank" rel="noopener noreferrer"
+      <p><a href="${safe(x.url)}" target="_blank" rel="noopener"
       class="gold-btn" style="display:block;text-align:center;text-decoration:none">
       <i class="${x.icon}"></i> ${x.label}</a></p>`:"").join("");
 
