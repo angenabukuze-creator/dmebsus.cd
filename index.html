@@ -25,6 +25,7 @@
 body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
 .hidden{display:none!important}
 .page{display:none;padding-bottom:95px;min-height:100vh}
 .page.active{display:block}
@@ -149,7 +150,7 @@ label{font-size:14px;font-weight:bold}
 .service-row strong{font-size:15px;flex:1}
 .service-row .arrow{color:#888;font-size:21px}
 
-/* PAIEMENTS : AFFICHAGE CLAIR ET COPIE FACILE */
+/* PAIEMENTS */
 .payment-box{padding:16px;background:#fff8e5;border:1px solid #f1d98c;border-radius:14px;margin:14px 0 18px}
 .payment-title{font-weight:bold;color:#604500;margin-bottom:10px;font-size:16px}
 .payment-intro{font-size:13px;line-height:1.5;color:#66552a;margin:0 0 14px}
@@ -232,7 +233,7 @@ label{font-size:14px;font-weight:bold}
 .gift-result{border:1px dashed #c79a22;background:#fff9e9;padding:14px;border-radius:10px;margin-top:12px}
 .gift-code-value{font-size:22px;font-weight:900;letter-spacing:2px;color:#6c4d00;overflow-wrap:anywhere;margin:8px 0}
 
-/* MODALES ET NOTIFICATIONS */
+/* MODALES */
 .modal{display:none;position:fixed;inset:0;background:#0009;z-index:500;padding:18px;overflow-y:auto}
 .modal.show{display:flex;align-items:center;justify-content:center}
 .modal-box{width:100%;max-width:520px;max-height:88vh;overflow-y:auto;background:white;border-radius:15px;padding:20px}
@@ -273,7 +274,8 @@ label{font-size:14px;font-weight:bold}
 <!-- CONNEXION / INSCRIPTION -->
 <section id="authPage" class="hidden">
   <div class="auth-box">
-    <div class="logo"><span class="brand-name">NOREVA LIFE</span>
+    <div class="logo">
+      <span class="brand-name">NOREVA LIFE</span>
       <small>BEAUTÉ • SOIN • BIEN-ÊTRE</small>
     </div>
 
@@ -536,7 +538,7 @@ label{font-size:14px;font-weight:bold}
       <div id="paymentMethods"></div>
       <div class="payment-warning">
         <i class="fa-solid fa-circle-info"></i>
-        Après votre paiement, remplissez le formulaire ci-dessous avec le numéro qui a envoyé l'argent et la référence de la transaction. Votre solde sera crédité après validation de la demande.
+        Après votre paiement, remplissez le formulaire ci-dessous avec le numéro qui a envoyé l'argent et la référence de la transaction. Votre solde sera crédité automatiquement lorsque l'administration validera votre dépôt.
       </div>
     </div>
 
@@ -554,7 +556,7 @@ label{font-size:14px;font-weight:bold}
       <input id="depositPhone" type="tel" placeholder="+243..." required>
       <label>Référence de transaction</label>
       <input id="depositReference" required>
-      <button class="gold-btn primary-full">Envoyer la demande</button>
+      <button class="gold-btn primary-full" id="depositSubmit">Envoyer la demande</button>
     </form>
   </div>
 </section>
@@ -653,6 +655,7 @@ label{font-size:14px;font-weight:bold}
     <div class="admin-panel">
       <h3><i class="fa-solid fa-money-bill-wave"></i> Gestion des dépôts</h3>
       <button class="gold-btn" onclick="loadAdminDeposits()">Actualiser</button>
+      <div class="admin-note">Lorsque vous appuyez sur « Valider — Succès », le serveur doit confirmer le dépôt et créditer le portefeuille du membre. Le membre pourra ensuite acheter un VIP avec ce solde.</div>
       <div id="adminDepositsList"><div class="admin-empty">Chargement des dépôts...</div></div>
     </div>
   </div>
@@ -688,7 +691,7 @@ label{font-size:14px;font-weight:bold}
 
       <div class="settings-block">
         <h4>Numéros de paiement</h4>
-        <p class="small-help">Indiquez le numéro Mobile Money exact et le nom du titulaire pour chaque opérateur. Ces informations seront affichées aux membres sur la page Recharger.</p>
+        <p class="small-help">Indiquez le numéro Mobile Money exact et le nom du titulaire pour chaque opérateur.</p>
 
         <label>Airtel Money — Numéro</label>
         <input id="settingAirtelNumber" type="tel" placeholder="Exemple : 0992443868">
@@ -832,6 +835,7 @@ let cachedActivations = [];
 let cachedTeamMembers = [];
 let adminMembersCache = [];
 let adminVIPCache = [];
+let walletRealtimeChannel = null;
 
 const DEFAULT_SETTINGS = {
   platform:{name:"NOREVA LIFE"},
@@ -860,7 +864,7 @@ function toast(message){
   el.textContent=message;
   el.style.display="block";
   clearTimeout(window.toastTimer);
-  window.toastTimer=setTimeout(()=>el.style.display="none",4000);
+  window.toastTimer=setTimeout(()=>el.style.display="none",4500);
 }
 
 function formatMoney(value){
@@ -871,6 +875,43 @@ function safe(value){
   return String(value??"").replace(/[&<>"']/g,c=>({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
   })[c]);
+}
+
+/* Les valeurs restent en anglais dans la base pour préserver les règles SQL.
+   Elles sont simplement affichées en français dans l'application. */
+function statusLabel(status){
+  const value=String(status||"").toLowerCase().trim();
+
+  const labels={
+    pending:"En attente",
+    approved:"Succès",
+    validated:"Succès",
+    completed:"Succès",
+    paid:"Succès",
+    success:"Succès",
+    successful:"Succès",
+    rejected:"Rejeté",
+    refused:"Rejeté",
+    declined:"Rejeté",
+    failed:"Échec",
+    cancelled:"Annulé",
+    canceled:"Annulé",
+    active:"Actif",
+    inactive:"Désactivé",
+    expired:"Expiré"
+  };
+
+  return labels[value]||status||"Non défini";
+}
+
+function statusBadgeClass(status){
+  const value=String(status||"").toLowerCase().trim();
+
+  if(["approved","validated","completed","paid","success","successful","active"].includes(value))return "green";
+  if(["rejected","refused","declined","failed","cancelled","canceled","expired","inactive"].includes(value))return "red";
+  if(["pending"].includes(value))return "gold";
+
+  return "";
 }
 
 function isAdmin(){
@@ -907,9 +948,11 @@ function isWithdrawalTimeOpen(){
     minute:"2-digit",
     hourCycle:"h23"
   }).formatToParts(new Date());
+
   const hour=Number(parts.find(p=>p.type==="hour")?.value||0);
   const minute=Number(parts.find(p=>p.type==="minute")?.value||0);
   const total=hour*60+minute;
+
   return total>=540 && total<1080;
 }
 
@@ -926,8 +969,39 @@ function updateWithdrawalSchedule(){
     :"Les retraits sont fermés actuellement. Ils sont ouverts tous les jours de 09h00 à 18h00, heure de Kinshasa.";
 }
 
-function settingValue(obj,key,fallback){
-  return obj && obj[key]!==undefined && obj[key]!==null ? obj[key] : fallback;
+/* Actualisation du solde lorsque le portefeuille change dans Supabase.
+   La mise à jour en direct dépend de l'activation de Realtime sur la table wallets. */
+async function subscribeToMyWallet(){
+  if(!currentUser)return;
+
+  if(walletRealtimeChannel){
+    await db.removeChannel(walletRealtimeChannel);
+    walletRealtimeChannel=null;
+  }
+
+  walletRealtimeChannel=db
+    .channel("noreva-wallet-"+currentUser.id)
+    .on("postgres_changes",{
+      event:"UPDATE",
+      schema:"public",
+      table:"wallets",
+      filter:"user_id=eq."+currentUser.id
+    },payload=>{
+      if(payload.new){
+        currentWallet=payload.new;
+        updateWalletDisplay();
+      }
+    })
+    .subscribe();
+}
+
+function updateWalletDisplay(){
+  const balance=formatMoney(currentWallet?.balance||0);
+  const meBalance=document.getElementById("meBalance");
+  const homeBalance=document.getElementById("homeBalance");
+
+  if(meBalance)meBalance.textContent=balance;
+  if(homeBalance)homeBalance.textContent="CDF "+balance;
 }
 
 /* =====================================================
@@ -1037,11 +1111,18 @@ function showAuth(){
 }
 
 async function logout(){
+  if(walletRealtimeChannel){
+    await db.removeChannel(walletRealtimeChannel);
+    walletRealtimeChannel=null;
+  }
+
   await db.auth.signOut();
+
   currentUser=null;
   currentProfile=null;
   currentWallet=null;
   cachedTeamMembers=[];
+
   showAuth();
   showAuthForm("login");
 }
@@ -1061,7 +1142,7 @@ function openPage(id){
     b.classList.toggle("active",b.dataset.page===id);
   });
 
-  if(id==="shopPage"){loadProducts();loadMyShopStats();}
+  if(id==="shopPage"){loadProducts();loadMyShopStats();loadMyData();}
   if(id==="historyPage")loadHistory();
   if(id==="mePage"){loadMyData();loadPersonalTotals();}
   if(id==="teamPage")loadTeamData();
@@ -1129,13 +1210,11 @@ async function loadMyData(){
   const name=profile?.full_name||"Membre NOREVA";
   const phone=profile?.phone||currentUser.phone||"Non renseigné";
   const id=String(currentUser.id).slice(0,8).toUpperCase();
-  const balance=formatMoney(currentWallet.balance||0);
 
   document.getElementById("memberName").textContent=name;
   document.getElementById("memberPhone").textContent=phone;
   document.getElementById("memberId").textContent=id;
-  document.getElementById("meBalance").textContent=balance;
-  document.getElementById("homeBalance").textContent="CDF "+balance;
+  updateWalletDisplay();
 
   const code=profile?.referral_code||"";
   document.getElementById("referralCode").textContent=code||"Non disponible";
@@ -1149,6 +1228,8 @@ async function loadMyData(){
   const admin=isAdmin();
   document.getElementById("adminNavButton").classList.toggle("hidden",!admin);
   document.getElementById("adminServiceRow").classList.toggle("hidden",!admin);
+
+  await subscribeToMyWallet();
 }
 
 /* =====================================================
@@ -1166,6 +1247,7 @@ async function loadPersonalTotals(){
   if(activationError)console.error("Investissements:",activationError);
 
   let investmentTotal=0;
+
   (activations||[]).forEach(item=>{
     const status=String(item.status||"").toLowerCase();
     if(!["rejected","cancelled","canceled","refused"].includes(status)){
@@ -1181,11 +1263,13 @@ async function loadPersonalTotals(){
   if(transactionError)console.error("Transactions:",transactionError);
 
   let withdrawalTotal=0;
+
   (transactions||[]).forEach(item=>{
     const type=String(item.transaction_type||"").toLowerCase();
     const status=String(item.status||"").toLowerCase();
     const isWithdrawal=type.includes("withdraw")||type.includes("retrait");
-    const isPaid=["completed","approved","paid","validated","success","successful"].includes(status);
+    const isPaid=["completed","approved","paid","validated","success","successful","succès"].includes(status);
+
     if(isWithdrawal&&isPaid)withdrawalTotal+=Number(item.amount||0);
   });
 
@@ -1217,7 +1301,9 @@ async function copyText(text){
   }
 }
 
-function copyReferralCode(){copyText(currentProfile?.referral_code||"");}
+function copyReferralCode(){
+  copyText(currentProfile?.referral_code||"");
+}
 
 function copyReferralLink(){
   const code=currentProfile?.referral_code;
@@ -1243,7 +1329,12 @@ const beautyProducts={
 
 async function loadProducts(){
   const container=document.getElementById("productsList");
-  const {data,error}=await db.from("vip_products").select("*").eq("is_active",true).order("price_fc");
+
+  const {data,error}=await db
+    .from("vip_products")
+    .select("*")
+    .eq("is_active",true)
+    .order("price_fc");
 
   if(error){
     console.error(error);
@@ -1257,8 +1348,13 @@ async function loadProducts(){
   }
 
   container.innerHTML=data.map(p=>{
-    const fallback=beautyProducts[p.vip_code]||{name:"Produit cosmétique NOREVA LIFE",image:beautyProducts.VIP1.image};
+    const fallback=beautyProducts[p.vip_code]||{
+      name:"Produit cosmétique NOREVA LIFE",
+      image:beautyProducts.VIP1.image
+    };
+
     const name=p.name||fallback.name;
+
     return `
       <div class="product">
         <div class="product-info">
@@ -1278,10 +1374,15 @@ async function loadProducts(){
 async function loadMyShopStats(){
   if(!currentUser)return;
 
-  const {data,error}=await db.from("vip_activations")
-    .select("*").eq("user_id",currentUser.id);
+  const {data,error}=await db
+    .from("vip_activations")
+    .select("*")
+    .eq("user_id",currentUser.id);
 
-  if(error){console.error(error);return;}
+  if(error){
+    console.error(error);
+    return;
+  }
 
   cachedActivations=data||[];
   document.getElementById("myProductCount").textContent=cachedActivations.length;
@@ -1290,16 +1391,22 @@ async function loadMyShopStats(){
   const codes=[...new Set(active.map(a=>a.vip_code).filter(Boolean))];
 
   let productMap={};
+
   if(codes.length){
-    const result=await db.from("vip_products")
+    const result=await db
+      .from("vip_products")
       .select("vip_code,daily_income_fc")
       .in("vip_code",codes);
+
     if(!result.error){
-      (result.data||[]).forEach(p=>productMap[p.vip_code]=Number(p.daily_income_fc||0));
+      (result.data||[]).forEach(p=>{
+        productMap[p.vip_code]=Number(p.daily_income_fc||0);
+      });
     }
   }
 
   let dailyTotal=0;
+
   active.forEach(a=>{
     const ownDaily=Number(a.daily_income_fc||0);
     dailyTotal+=ownDaily>0?ownDaily:Number(productMap[a.vip_code]||0);
@@ -1316,25 +1423,41 @@ async function showMyRequests(){
   box.innerHTML='<div class="empty">Chargement...</div>';
   document.getElementById("detailsModal").classList.add("show");
 
-  const {data,error}=await db.from("vip_activations")
-    .select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});
+  const {data,error}=await db
+    .from("vip_activations")
+    .select("*")
+    .eq("user_id",currentUser.id)
+    .order("created_at",{ascending:false});
 
-  if(error){box.innerHTML='<p class="muted">Impossible de charger les VIP.</p>';return;}
-  if(!data?.length){box.innerHTML='<div class="empty">Aucun VIP pour le moment.</div>';return;}
+  if(error){
+    box.innerHTML='<p class="muted">Impossible de charger les VIP.</p>';
+    return;
+  }
+
+  if(!data?.length){
+    box.innerHTML='<div class="empty">Aucun VIP pour le moment.</div>';
+    return;
+  }
 
   box.innerHTML=data.map(item=>`
     <div class="detail-member">
       <strong>${safe(item.vip_code||"Offre VIP")}</strong>
       <div>Montant : CDF ${formatMoney(item.purchase_price_fc)}</div>
-      <div>Statut : ${safe(item.status||"En attente")}</div>
+      <div>Statut : ${safe(statusLabel(item.status))}</div>
       <div>Date : ${item.created_at?kinshasaDateTime(item.created_at):"-"}</div>
-    </div>`).join("");
+    </div>
+  `).join("");
 }
 
 async function requestVIP(code){
   if(!currentUser)return toast("Connectez-vous pour acheter un VIP.");
 
-  const {data:product,error:productError}=await db.from("vip_products")
+  /* Recharge le solde depuis Supabase avant de vérifier le prix.
+     Ainsi, un dépôt qui vient d'être validé sera pris en compte. */
+  await loadMyData();
+
+  const {data:product,error:productError}=await db
+    .from("vip_products")
     .select("vip_code,price_fc,name")
     .eq("vip_code",code)
     .eq("is_active",true)
@@ -1347,15 +1470,17 @@ async function requestVIP(code){
   const balance=Number(currentWallet?.balance||0);
 
   if(balance<amount){
-    return toast("Votre solde est insuffisant. Rechargez votre compte puis attendez la validation.");
+    return toast("Votre solde est insuffisant. Effectuez une recharge et attendez sa validation par l'administration.");
   }
 
   if(!confirm("Confirmer l'achat de "+code+" pour "+formatMoney(amount)+" FC ?"))return;
 
   const {error}=await db.rpc("request_vip_activation",{p_vip_code:code});
+
   if(error)return toast(error.message);
 
   toast("Demande d'achat envoyée. Consultez vos VIP pour voir le statut.");
+
   await loadMyData();
   await loadMyShopStats();
   await loadPersonalTotals();
@@ -1367,8 +1492,14 @@ async function requestVIP(code){
 
 async function fetchMyTeam(){
   if(!currentUser)return {data:[],error:new Error("Utilisateur non connecté")};
+
   const result=await db.rpc("get_my_team_details");
-  if(result.error){console.error(result.error);return result;}
+
+  if(result.error){
+    console.error(result.error);
+    return result;
+  }
+
   cachedTeamMembers=result.data||[];
   return result;
 }
@@ -1411,7 +1542,6 @@ async function loadTeamData(){
   document.getElementById("lv2Members").textContent=level2.length;
   document.getElementById("lv3Members").textContent=level3.length;
   document.getElementById("teamMemberCount").textContent=members.length;
-
   document.getElementById("salaryStatus").textContent="";
 }
 
@@ -1424,12 +1554,14 @@ async function showTeamDetails(){
   document.getElementById("detailsModal").classList.add("show");
 
   const {data,error}=await db.rpc("get_my_team_details");
+
   if(error){
     box.innerHTML='<div class="empty">Impossible de charger les membres.<br>'+safe(error.message)+'</div>';
     return;
   }
 
   const members=data||[];
+
   if(!members.length){
     box.innerHTML='<div class="empty">Aucun membre parrainé pour le moment.</div>';
     return;
@@ -1442,13 +1574,19 @@ async function showTeamDetails(){
   ];
 
   let html="";
+
   levels.forEach(level=>{
     const group=members.filter(m=>Number(m.team_level)===level.number);
     html+=`<div class="detail-level-title">${level.label} (${group.length})</div>`;
-    if(!group.length){html+='<div class="empty">Aucun membre à ce niveau.</div>';return;}
+
+    if(!group.length){
+      html+='<div class="empty">Aucun membre à ce niveau.</div>';
+      return;
+    }
 
     group.forEach((member,index)=>{
       const joined=member.joined_at?kinshasaDateTime(member.joined_at):"Date non disponible";
+
       html+=`
         <div class="detail-member">
           <strong>${index+1}. ${safe(member.full_name||"Membre NOREVA")}</strong>
@@ -1464,10 +1602,17 @@ async function showTeamDetails(){
 
 function showWeeklySalary(){
   document.getElementById("modalTitle").textContent="Salaires hebdomadaires";
+
   document.getElementById("modalContent").innerHTML=`
     <p>Les salaires hebdomadaires dépendent du nombre de membres directs ayant effectué une recharge validée.</p>
     <table class="salary-table" style="color:#222">
-      <thead><tr><th style="color:#8a6100">Palier</th><th>Membres actifs</th><th>Salaire / semaine</th></tr></thead>
+      <thead>
+        <tr>
+          <th style="color:#8a6100">Palier</th>
+          <th>Membres actifs</th>
+          <th>Salaire / semaine</th>
+        </tr>
+      </thead>
       <tbody>
         <tr><td>VIP1</td><td>10</td><td>10 000 FC</td></tr>
         <tr><td>VIP2</td><td>25</td><td>60 000 FC</td></tr>
@@ -1475,7 +1620,9 @@ function showWeeklySalary(){
         <tr><td>VIP4</td><td>100</td><td>500 000 FC</td></tr>
       </tbody>
     </table>
-    <p class="small-help">Ce barème ne signifie pas que le salaire a déjà été attribué ou payé.</p>`;
+    <p class="small-help">Ce barème ne signifie pas que le salaire a déjà été attribué ou payé.</p>
+  `;
+
   document.getElementById("detailsModal").classList.add("show");
 }
 
@@ -1524,6 +1671,7 @@ function renderPaymentMethods(){
 
 function applyPlatformSettings(){
   const name=platformSettings.platform?.name||"NOREVA LIFE";
+
   document.querySelectorAll(".brand-name").forEach(el=>el.textContent=name);
   document.title=name;
 
@@ -1531,6 +1679,7 @@ function applyPlatformSettings(){
   document.getElementById("announcementText").textContent=announcement;
 
   const w=platformSettings.withdrawal||DEFAULT_SETTINGS.withdrawal;
+
   document.getElementById("withdrawRules").textContent=
     "Minimum : "+formatMoney(w.minimum_fc)+" CDF — Frais : "+Number(w.fee_percent)+" %";
 
@@ -1540,7 +1689,10 @@ function applyPlatformSettings(){
 }
 
 async function loadPlatformSettings(){
-  const {data,error}=await db.from("platform_settings").select("setting_key,setting_value");
+  const {data,error}=await db
+    .from("platform_settings")
+    .select("setting_key,setting_value");
+
   if(error){
     console.warn("Paramètres non chargés :",error.message);
     applyPlatformSettings();
@@ -1556,7 +1708,9 @@ async function loadPlatformSettings(){
   applyPlatformSettings();
 }
 
-/* SERVICE CLIENT : BOUTONS DIRECTS WHATSAPP ET TELEGRAM */
+/* =====================================================
+   SERVICE CLIENT
+===================================================== */
 
 function showSupport(){
   const a=platformSettings.assistance||DEFAULT_SETTINGS.assistance;
@@ -1588,7 +1742,8 @@ function showSupport(){
     }
   ];
 
-  document.getElementById("modalTitle").textContent="Service client "+(platformSettings.platform.name||"NOREVA LIFE");
+  document.getElementById("modalTitle").textContent=
+    "Service client "+(platformSettings.platform.name||"NOREVA LIFE");
 
   document.getElementById("modalContent").innerHTML=`
     <div class="support-intro">
@@ -1623,6 +1778,7 @@ function withdrawalStorageKey(){
 
 function loadSavedWithdrawalAccount(){
   if(!currentUser)return;
+
   const key=withdrawalStorageKey();
   if(!key)return;
 
@@ -1642,6 +1798,7 @@ function saveWithdrawalAccountLocally(){
   if(!currentUser)return;
 
   const key=withdrawalStorageKey();
+
   const saved={
     method:document.getElementById("withdrawMethod").value,
     phone:document.getElementById("withdrawPhone").value.trim(),
@@ -1662,30 +1819,54 @@ function saveWithdrawalAccountLocally(){
 document.getElementById("depositForm").addEventListener("submit",async e=>{
   e.preventDefault();
 
+  if(!currentUser)return toast("Connectez-vous pour effectuer une recharge.");
+
   const amount=Number(document.getElementById("depositAmount").value);
   const method=document.getElementById("depositMethod").value;
   const phone=document.getElementById("depositPhone").value.trim();
   const reference=document.getElementById("depositReference").value.trim();
 
-  if(amount<6000)return toast("Le minimum de recharge est de 6 000 CDF.");
+  if(!Number.isFinite(amount)||amount<6000){
+    return toast("Le minimum de recharge est de 6 000 CDF.");
+  }
 
+  if(!method||!phone||!reference){
+    return toast("Remplissez toutes les informations de recharge.");
+  }
+
+  const button=document.getElementById("depositSubmit");
+  button.disabled=true;
+  button.textContent="Envoi en cours...";
+
+  /*
+    CORRECTION IMPORTANTE :
+    Le nom exact du paramètre SQL est p_amount_fc, et non p_amount.
+  */
   const {error}=await db.rpc("request_deposit",{
-    p_amount:amount,
+    p_amount_fc:amount,
     p_payment_method:method,
     p_sender_phone:phone,
     p_transaction_reference:reference
   });
 
-  if(error)return toast(error.message);
+  button.disabled=false;
+  button.textContent="Envoyer la demande";
+
+  if(error){
+    console.error("Demande de dépôt :",error);
+    return toast("Erreur : "+error.message);
+  }
 
   e.target.reset();
-  toast("Demande envoyée. Votre solde augmentera après validation par l'équipe technique.");
+
+  toast("Demande envoyée. Votre solde sera crédité après validation par l'administration.");
 });
 
 document.getElementById("withdrawForm").addEventListener("submit",async e=>{
   e.preventDefault();
 
   if(!currentUser)return toast("Connectez-vous pour effectuer un retrait.");
+
   if(!isWithdrawalTimeOpen()){
     updateWithdrawalSchedule();
     return toast("Les retraits sont disponibles tous les jours de 09h00 à 18h00, heure de Kinshasa.");
@@ -1703,6 +1884,7 @@ document.getElementById("withdrawForm").addEventListener("submit",async e=>{
   if(!method||!phone||!name)return toast("Remplissez toutes les informations de retrait.");
 
   const fee=amount*feePercent/100;
+
   const confirmed=confirm(
     "Montant demandé : "+formatMoney(amount)+" CDF\n"+
     "Frais de "+feePercent+" % : "+formatMoney(fee)+" CDF\n"+
@@ -1734,6 +1916,13 @@ document.getElementById("withdrawForm").addEventListener("submit",async e=>{
 
 setInterval(updateWithdrawalSchedule,30000);
 
+/* Actualise le solde lorsque le membre revient sur le site ou l'application. */
+window.addEventListener("focus",async()=>{
+  if(currentUser){
+    await loadMyData();
+  }
+});
+
 /* =====================================================
    HISTORIQUE
 ===================================================== */
@@ -1757,10 +1946,14 @@ async function loadHistory(){
 
   const [txResult,giftResult]=await Promise.all([
     db.from("wallet_transactions")
-      .select("*").eq("user_id",currentUser.id)
-      .order("created_at",{ascending:false}).limit(100),
+      .select("*")
+      .eq("user_id",currentUser.id)
+      .order("created_at",{ascending:false})
+      .limit(100),
+
     db.from("gift_code_claims")
-      .select("*").eq("user_id",currentUser.id)
+      .select("*")
+      .eq("user_id",currentUser.id)
   ]);
 
   if(txResult.error){
@@ -1783,11 +1976,13 @@ async function loadHistory(){
     if(type==="bonus"){
       const amount=Number(t.amount||0);
       const time=new Date(t.created_at||0).getTime();
+
       const match=gifts.some(g=>{
         const giftAmount=Number(g.amount||0);
         const giftDate=new Date(g.claimed_at||g.created_at||0).getTime();
         return giftAmount===amount && giftDate && Math.abs(time-giftDate)<15*60*1000;
       });
+
       label=match?"Code cadeau":"Bonus";
     }
 
@@ -1796,7 +1991,7 @@ async function loadHistory(){
         <div>
           <strong>${safe(label)}</strong>
           <div class="muted">${t.created_at?kinshasaDateTime(t.created_at):""}</div>
-          <small>${safe(t.status||"")}</small>
+          <small>${safe(statusLabel(t.status))}</small>
         </div>
         <strong>CDF ${formatMoney(t.amount)}</strong>
       </div>`;
@@ -1809,6 +2004,7 @@ async function loadHistory(){
 
 function showPasswordChange(){
   document.getElementById("modalTitle").textContent="Modifier mon mot de passe";
+
   document.getElementById("modalContent").innerHTML=`
     <form id="passwordChangeForm">
       <label>Mot de passe actuel</label>
@@ -1870,7 +2066,8 @@ function showPasswordChange(){
 function showGiftCode(){
   if(!currentUser)return toast("Connectez-vous pour utiliser un code cadeau.");
 
-  document.getElementById("modalTitle").innerHTML='<i class="fa-solid fa-gift" style="color:#d29b00"></i> Bonus cadeau';
+  document.getElementById("modalTitle").innerHTML=
+    '<i class="fa-solid fa-gift" style="color:#d29b00"></i> Bonus cadeau';
 
   document.getElementById("modalContent").innerHTML=`
     <div class="gift-box">
@@ -1892,7 +2089,6 @@ function showGiftCode(){
   `;
 
   document.getElementById("detailsModal").classList.add("show");
-
   document.getElementById("giftRedeemForm").addEventListener("submit",redeemGiftCode);
 }
 
@@ -1935,6 +2131,7 @@ async function redeemGiftCode(event){
   await loadMyData();
   await loadPersonalTotals();
   await loadHistory();
+
   toast("Bonus de "+formatMoney(amount)+" FC ajouté à votre portefeuille.");
 }
 
@@ -1988,6 +2185,7 @@ document.getElementById("adminGiftForm").addEventListener("submit",async event=>
 
   const result=document.getElementById("adminGiftCreated");
   result.classList.remove("hidden");
+
   result.innerHTML=`
     <div class="gift-result">
       <strong style="color:#236b35"><i class="fa-solid fa-circle-check"></i> Code cadeau créé avec succès</strong>
@@ -2014,7 +2212,8 @@ async function loadAdminGiftCodes(){
   const container=document.getElementById("adminGiftCodesList");
   container.innerHTML='<div class="admin-empty">Chargement des codes cadeaux...</div>';
 
-  const {data,error}=await db.from("gift_codes")
+  const {data,error}=await db
+    .from("gift_codes")
     .select("*")
     .order("created_at",{ascending:false});
 
@@ -2024,6 +2223,7 @@ async function loadAdminGiftCodes(){
   }
 
   const codes=data||[];
+
   if(!codes.length){
     container.innerHTML='<div class="admin-empty">Aucun code cadeau créé.</div>';
     return;
@@ -2032,7 +2232,8 @@ async function loadAdminGiftCodes(){
   let html="";
 
   for(const code of codes){
-    const {data:claims,error:claimsError}=await db.from("gift_code_claims")
+    const {error:claimsError}=await db
+      .from("gift_code_claims")
       .select("*")
       .eq("gift_code_id",code.id);
 
@@ -2080,7 +2281,8 @@ async function showGiftClaims(giftId,code){
   box.innerHTML='<div class="empty">Chargement des bénéficiaires...</div>';
   document.getElementById("detailsModal").classList.add("show");
 
-  const {data:claims,error}=await db.from("gift_code_claims")
+  const {data:claims,error}=await db
+    .from("gift_code_claims")
     .select("*")
     .eq("gift_code_id",giftId);
 
@@ -2095,7 +2297,9 @@ async function showGiftClaims(giftId,code){
   }
 
   const ids=[...new Set(claims.map(c=>c.user_id))];
-  const {data:profiles,error:profileError}=await db.from("profiles")
+
+  const {data:profiles,error:profileError}=await db
+    .from("profiles")
     .select("id,full_name,phone")
     .in("id",ids);
 
@@ -2103,6 +2307,7 @@ async function showGiftClaims(giftId,code){
 
   box.innerHTML=claims.map((claim,index)=>{
     const person=people.find(p=>p.id===claim.user_id)||{};
+
     return `
       <div class="detail-member">
         <strong>${index+1}. ${safe(person.full_name||"Membre")}</strong>
@@ -2145,7 +2350,10 @@ function openAdminTab(tab){
 ===================================================== */
 
 function isValidatedStatus(status){
-  return ["approved","validated","completed","paid","success","successful"].includes(String(status||"").toLowerCase());
+  return [
+    "approved","validated","completed","paid",
+    "success","successful","succès","reussi","réussi"
+  ].includes(String(status||"").toLowerCase().trim());
 }
 
 async function loadAdminFinancialStats(){
@@ -2163,7 +2371,9 @@ async function loadAdminFinancialStats(){
     const valid=rows.filter(d=>isValidatedStatus(d.status));
     const total=valid.reduce((s,d)=>s+Number(d.amount_fc||0),0);
     const today=kinshasaDateKey(new Date());
-    const daily=valid.filter(d=>kinshasaDateKey(d.created_at)===today)
+
+    const daily=valid
+      .filter(d=>kinshasaDateKey(d.created_at)===today)
       .reduce((s,d)=>s+Number(d.amount_fc||0),0);
 
     document.getElementById("adminTotalDeposits").textContent=formatMoney(total)+" FC";
@@ -2179,7 +2389,9 @@ async function loadAdminFinancialStats(){
     const paid=rows.filter(w=>isValidatedStatus(w.status));
     const total=paid.reduce((s,w)=>s+Number(w.amount_fc||0),0);
     const today=kinshasaDateKey(new Date());
-    const daily=paid.filter(w=>kinshasaDateKey(w.created_at)===today)
+
+    const daily=paid
+      .filter(w=>kinshasaDateKey(w.created_at)===today)
       .reduce((s,w)=>s+Number(w.amount_fc||0),0);
 
     document.getElementById("adminTotalWithdrawals").textContent=formatMoney(total)+" FC";
@@ -2197,14 +2409,10 @@ async function loadAdminOverview(){
     db.from("vip_activations").select("id",{count:"exact",head:true})
   ]);
 
-  document.getElementById("adminCountMembers").textContent=
-    members.error?"—":members.count;
-  document.getElementById("adminCountDeposits").textContent=
-    deposits.error?"—":deposits.count;
-  document.getElementById("adminCountWithdrawals").textContent=
-    withdrawals.error?"—":withdrawals.count;
-  document.getElementById("adminCountVIP").textContent=
-    vips.error?"—":vips.count;
+  document.getElementById("adminCountMembers").textContent=members.error?"—":members.count;
+  document.getElementById("adminCountDeposits").textContent=deposits.error?"—":deposits.count;
+  document.getElementById("adminCountWithdrawals").textContent=withdrawals.error?"—":withdrawals.count;
+  document.getElementById("adminCountVIP").textContent=vips.error?"—":vips.count;
 
   await loadAdminFinancialStats();
 }
@@ -2219,7 +2427,8 @@ async function loadAdminMembers(){
   const container=document.getElementById("adminMembersList");
   container.innerHTML='<div class="admin-empty">Chargement des membres...</div>';
 
-  const {data,error}=await db.from("profiles")
+  const {data,error}=await db
+    .from("profiles")
     .select("id,full_name,phone,referral_code,referred_by,role,is_blocked,is_promoter,created_at")
     .order("created_at",{ascending:false});
 
@@ -2230,6 +2439,7 @@ async function loadAdminMembers(){
 
   const profiles=data||[];
   const ids=profiles.map(p=>p.id);
+
   let wallets=[];
   let activations=[];
 
@@ -2238,6 +2448,7 @@ async function loadAdminMembers(){
       db.from("wallets").select("user_id,balance").in("user_id",ids),
       db.from("vip_activations").select("user_id,vip_code,status").in("user_id",ids)
     ]);
+
     if(!w.error)wallets=w.data||[];
     if(!a.error)activations=a.data||[];
   }
@@ -2245,7 +2456,12 @@ async function loadAdminMembers(){
   adminMembersCache=profiles.map(p=>{
     const wallet=wallets.find(w=>w.user_id===p.id);
     const vip=activations.filter(a=>a.user_id===p.id&&String(a.status).toLowerCase()==="active");
-    return {...p,balance:Number(wallet?.balance||0),activeVIP:vip.map(v=>v.vip_code)};
+
+    return {
+      ...p,
+      balance:Number(wallet?.balance||0),
+      activeVIP:vip.map(v=>v.vip_code)
+    };
   });
 
   renderAdminMembers(adminMembersCache);
@@ -2260,8 +2476,14 @@ function renderAdminMembers(list){
   }
 
   container.innerHTML=list.map(m=>{
-    const badge=m.is_blocked?'<span class="badge red">Bloqué</span>':'<span class="badge green">Actif</span>';
-    const promoter=m.is_promoter?'<span class="badge gold">Promoteur</span>':'';
+    const badge=m.is_blocked
+      ?'<span class="badge red">Bloqué</span>'
+      :'<span class="badge green">Actif</span>';
+
+    const promoter=m.is_promoter
+      ?'<span class="badge gold">Promoteur</span>'
+      :'';
+
     const vip=m.activeVIP?.length?m.activeVIP.join(", "):"Aucun VIP actif";
 
     return `
@@ -2293,11 +2515,13 @@ function renderAdminMembers(list){
 
 function filterAdminMembers(){
   const q=document.getElementById("adminMemberSearch").value.trim().toLowerCase();
+
   const filtered=adminMembersCache.filter(m=>
     String(m.full_name||"").toLowerCase().includes(q)||
     String(m.phone||"").toLowerCase().includes(q)||
     String(m.referral_code||"").toLowerCase().includes(q)
   );
+
   renderAdminMembers(filtered);
 }
 
@@ -2311,12 +2535,14 @@ async function adminToggleBlock(userId,blocked){
   });
 
   if(error)return toast(error.message);
+
   toast(data||"Opération effectuée.");
   await loadAdminMembers();
 }
 
 async function adminTogglePromoter(userId,enabled){
   if(!isAdmin())return toast("Accès refusé.");
+
   if(!confirm(enabled?"Désigner ce membre comme promoteur ?":"Désactiver le statut de promoteur ?"))return;
 
   const {data,error}=await db.rpc("admin_set_promoter",{
@@ -2325,6 +2551,7 @@ async function adminTogglePromoter(userId,enabled){
   });
 
   if(error)return toast(error.message);
+
   toast(data||"Opération effectuée.");
   await loadAdminMembers();
 }
@@ -2337,8 +2564,11 @@ async function showAdminMember(userId){
   box.innerHTML='<div class="empty">Chargement...</div>';
   document.getElementById("detailsModal").classList.add("show");
 
-  const {data:p,error}=await db.from("profiles")
-    .select("*").eq("id",userId).maybeSingle();
+  const {data:p,error}=await db
+    .from("profiles")
+    .select("*")
+    .eq("id",userId)
+    .maybeSingle();
 
   if(error||!p){
     box.innerHTML='<div class="empty">Impossible de charger le membre.</div>';
@@ -2347,8 +2577,15 @@ async function showAdminMember(userId){
 
   const [walletResult,vipResult,refResult]=await Promise.all([
     db.from("wallets").select("*").eq("user_id",userId).maybeSingle(),
-    db.from("vip_activations").select("*").eq("user_id",userId).order("created_at",{ascending:false}),
-    p.referred_by?db.from("profiles").select("full_name,phone,referral_code").eq("id",p.referred_by).maybeSingle():Promise.resolve({data:null,error:null})
+
+    db.from("vip_activations")
+      .select("*")
+      .eq("user_id",userId)
+      .order("created_at",{ascending:false}),
+
+    p.referred_by
+      ?db.from("profiles").select("full_name,phone,referral_code").eq("id",p.referred_by).maybeSingle()
+      :Promise.resolve({data:null,error:null})
   ]);
 
   const wallet=walletResult.data||{};
@@ -2373,7 +2610,7 @@ async function showAdminMember(userId){
     ${vip.length?vip.map(v=>`
       <div class="detail-member">
         <strong>${safe(v.vip_code)}</strong>
-        <div>Statut : ${safe(v.status)}</div>
+        <div>Statut : ${safe(statusLabel(v.status))}</div>
         <div>Prix : CDF ${formatMoney(v.purchase_price_fc)}</div>
         <div>Activation : ${v.activated_at?kinshasaDateTime(v.activated_at):"—"}</div>
         <div>Expiration : ${v.expires_at?kinshasaDateTime(v.expires_at):"—"}</div>
@@ -2392,7 +2629,11 @@ async function loadAdminDeposits(){
   const container=document.getElementById("adminDepositsList");
   container.innerHTML='<div class="admin-empty">Chargement des dépôts...</div>';
 
-  const {data,error}=await db.from("deposits").select("*").order("created_at",{ascending:false});
+  const {data,error}=await db
+    .from("deposits")
+    .select("*")
+    .order("created_at",{ascending:false});
+
   if(error){
     container.innerHTML='<div class="admin-empty">Erreur : '+safe(error.message)+'</div>';
     return;
@@ -2400,10 +2641,15 @@ async function loadAdminDeposits(){
 
   const deposits=data||[];
   const ids=[...new Set(deposits.map(d=>d.user_id))];
+
   let profiles=[];
 
   if(ids.length){
-    const result=await db.from("profiles").select("id,full_name,phone").in("id",ids);
+    const result=await db
+      .from("profiles")
+      .select("id,full_name,phone")
+      .in("id",ids);
+
     if(!result.error)profiles=result.data||[];
   }
 
@@ -2414,13 +2660,14 @@ async function loadAdminDeposits(){
 
   container.innerHTML=deposits.map(d=>{
     const member=profiles.find(p=>p.id===d.user_id)||{};
-    const pending=d.status==="pending";
+    const pending=String(d.status||"").toLowerCase()==="pending";
+    const badge=statusBadgeClass(d.status);
 
     return `
       <div class="admin-card">
         <div class="admin-card-head">
           <strong>${safe(member.full_name||"Membre")}</strong>
-          <span class="badge ${pending?'gold':d.status==='approved'?'green':'red'}">${safe(d.status)}</span>
+          <span class="badge ${badge}">${safe(statusLabel(d.status))}</span>
         </div>
         <div class="admin-meta">
           Téléphone membre : ${safe(member.phone||"—")}<br>
@@ -2432,11 +2679,17 @@ async function loadAdminDeposits(){
           ${d.admin_note?"Note : "+safe(d.admin_note):""}
           ${d.payment_proof_url?'<br><a target="_blank" rel="noopener" href="'+safe(d.payment_proof_url)+'">Voir la preuve de paiement</a>':""}
         </div>
+
         ${pending?`
           <div class="admin-actions">
-            <button class="admin-green" onclick="adminReviewDeposit('${safe(d.id)}',true)">Valider le dépôt</button>
-            <button class="admin-red" onclick="adminReviewDeposit('${safe(d.id)}',false)">Rejeter</button>
-          </div>`:""}
+            <button class="admin-green" onclick="adminReviewDeposit('${safe(d.id)}',true)">
+              <i class="fa-solid fa-check"></i> Valider — Succès
+            </button>
+            <button class="admin-red" onclick="adminReviewDeposit('${safe(d.id)}',false)">
+              <i class="fa-solid fa-xmark"></i> Rejeter
+            </button>
+          </div>
+        `:""}
       </div>`;
   }).join("");
 }
@@ -2444,9 +2697,33 @@ async function loadAdminDeposits(){
 async function adminReviewDeposit(depositId,approve){
   if(!isAdmin())return toast("Accès refusé.");
 
-  const note=prompt(approve?"Note de validation (facultatif) :":"Motif du rejet (facultatif) :")||"";
+  const note=prompt(
+    approve
+      ?"Note de validation (facultatif) :"
+      :"Motif du rejet (facultatif) :"
+  )||"";
 
-  if(!confirm(approve?"Confirmer la validation de ce dépôt et le crédit du portefeuille ?":"Confirmer le rejet de ce dépôt ?"))return;
+  const question=approve
+    ?"Confirmer le dépôt avec le statut Succès et créditer le portefeuille du membre ?"
+    :"Confirmer le rejet de ce dépôt ?";
+
+  if(!confirm(question))return;
+
+  /*
+    IMPORTANT POUR LE CRÉDIT AUTOMATIQUE :
+
+    Cette fonction appelle le RPC sécurisé review_deposit.
+    C'est cette fonction SQL côté Supabase qui doit :
+    1. vérifier que l'appelant est administrateur ;
+    2. verrouiller le dépôt et vérifier qu'il est encore en attente ;
+    3. si p_approve = true, passer le dépôt à approved ;
+    4. ajouter amount_fc au wallets.balance du propriétaire du dépôt ;
+    5. empêcher tout deuxième crédit du même dépôt ;
+    6. si p_approve = false, passer le dépôt à rejected sans créditer le portefeuille.
+
+    Le crédit doit se faire côté SQL, dans la même transaction que la validation.
+    Ne pas ajouter le solde directement depuis le navigateur.
+  */
 
   const {data,error}=await db.rpc("review_deposit",{
     p_deposit_id:depositId,
@@ -2454,12 +2731,22 @@ async function adminReviewDeposit(depositId,approve){
     p_admin_note:note
   });
 
-  if(error)return toast(error.message);
+  if(error){
+    console.error("Validation du dépôt :",error);
+    return toast("Opération non effectuée : "+error.message);
+  }
 
-  toast(data||"Dépôt traité.");
+  toast(
+    approve
+      ?"Dépôt marqué comme Succès. Le portefeuille doit être crédité par Supabase."
+      :"Dépôt marqué comme Rejeté."
+  );
+
   await loadAdminDeposits();
   await loadAdminOverview();
+  await loadAdminMembers();
 
+  /* Actualise aussi le compte si le dépôt appartient à l'administrateur connecté. */
   if(currentUser)await loadMyData();
 }
 
@@ -2473,7 +2760,11 @@ async function loadAdminWithdrawals(){
   const container=document.getElementById("adminWithdrawalsList");
   container.innerHTML='<div class="admin-empty">Chargement des retraits...</div>';
 
-  const {data,error}=await db.from("withdrawals").select("*").order("created_at",{ascending:false});
+  const {data,error}=await db
+    .from("withdrawals")
+    .select("*")
+    .order("created_at",{ascending:false});
+
   if(error){
     container.innerHTML='<div class="admin-empty">Erreur : '+safe(error.message)+'</div>';
     return;
@@ -2481,10 +2772,15 @@ async function loadAdminWithdrawals(){
 
   const withdrawals=data||[];
   const ids=[...new Set(withdrawals.map(w=>w.user_id))];
+
   let profiles=[];
 
   if(ids.length){
-    const result=await db.from("profiles").select("id,full_name,phone").in("id",ids);
+    const result=await db
+      .from("profiles")
+      .select("id,full_name,phone")
+      .in("id",ids);
+
     if(!result.error)profiles=result.data||[];
   }
 
@@ -2495,13 +2791,14 @@ async function loadAdminWithdrawals(){
 
   container.innerHTML=withdrawals.map(w=>{
     const member=profiles.find(p=>p.id===w.user_id)||{};
-    const pending=w.status==="pending";
+    const pending=String(w.status||"").toLowerCase()==="pending";
+    const badge=statusBadgeClass(w.status);
 
     return `
       <div class="admin-card">
         <div class="admin-card-head">
           <strong>${safe(member.full_name||"Membre")}</strong>
-          <span class="badge ${pending?'gold':w.status==='paid'?'green':'red'}">${safe(w.status)}</span>
+          <span class="badge ${badge}">${safe(statusLabel(w.status))}</span>
         </div>
         <div class="admin-meta">
           Téléphone membre : ${safe(member.phone||"—")}<br>
@@ -2514,11 +2811,17 @@ async function loadAdminWithdrawals(){
           Date : ${w.created_at?kinshasaDateTime(w.created_at):"—"}<br>
           ${w.admin_note?"Note : "+safe(w.admin_note):""}
         </div>
+
         ${pending?`
           <div class="admin-actions">
-            <button class="admin-green" onclick="adminReviewWithdrawal('${safe(w.id)}',true)">Confirmer paiement effectué</button>
-            <button class="admin-red" onclick="adminReviewWithdrawal('${safe(w.id)}',false)">Rejeter</button>
-          </div>`:""}
+            <button class="admin-green" onclick="adminReviewWithdrawal('${safe(w.id)}',true)">
+              <i class="fa-solid fa-check"></i> Confirmer paiement effectué
+            </button>
+            <button class="admin-red" onclick="adminReviewWithdrawal('${safe(w.id)}',false)">
+              <i class="fa-solid fa-xmark"></i> Rejeter
+            </button>
+          </div>
+        `:""}
       </div>`;
   }).join("");
 }
@@ -2529,11 +2832,17 @@ async function adminReviewWithdrawal(withdrawalId,approve){
   let note="";
 
   if(approve){
-    const confirmed=confirm("IMPORTANT : avez-vous déjà envoyé le montant net au membre par Mobile Money ?\n\nLe serveur va marquer le retrait comme payé et débiter son portefeuille.");
+    const confirmed=confirm(
+      "IMPORTANT : avez-vous déjà envoyé le montant net au membre par Mobile Money ?\n\n"+
+      "Le serveur va marquer le retrait comme payé et débiter son portefeuille."
+    );
+
     if(!confirmed)return;
+
     note=prompt("Référence ou note du paiement effectué (facultatif) :")||"Paiement effectué manuellement";
   }else{
     note=prompt("Motif du rejet (facultatif) :")||"";
+
     if(!confirm("Confirmer le rejet du retrait ?"))return;
   }
 
@@ -2546,6 +2855,7 @@ async function adminReviewWithdrawal(withdrawalId,approve){
   if(error)return toast(error.message);
 
   toast(data||"Retrait traité.");
+
   await loadAdminWithdrawals();
   await loadAdminOverview();
 }
@@ -2560,7 +2870,11 @@ async function loadAdminVIP(){
   const container=document.getElementById("adminVIPList");
   container.innerHTML='<div class="admin-empty">Chargement des produits VIP...</div>';
 
-  const {data,error}=await db.from("vip_products").select("*").order("price_fc");
+  const {data,error}=await db
+    .from("vip_products")
+    .select("*")
+    .order("price_fc");
+
   if(error){
     container.innerHTML='<div class="admin-empty">Impossible de lire les produits VIP : '+safe(error.message)+'</div>';
     return;
@@ -2598,21 +2912,25 @@ function adminEditVIP(id){
   if(!p)return toast("Produit introuvable.");
 
   document.getElementById("modalTitle").textContent="Modifier "+p.vip_code;
+
   document.getElementById("modalContent").innerHTML=`
     <form id="adminVipForm">
       <label>Nom du produit</label>
       <input id="vipEditName" value="${safe(p.name||"")}" required>
+
       <div class="vip-edit-grid">
         <div><label>Prix FC</label><input id="vipEditPrice" type="number" min="1" value="${Number(p.price_fc)}" required></div>
         <div><label>Revenu quotidien</label><input id="vipEditDaily" type="number" min="0" value="${Number(p.daily_income_fc)}" required></div>
         <div><label>Durée en jours</label><input id="vipEditDuration" type="number" min="1" value="${Number(p.duration_days)}" required></div>
         <div><label>Revenu total</label><input id="vipEditTotal" type="number" min="0" value="${Number(p.total_income_fc)}" required></div>
       </div>
+
       <label>État du VIP</label>
       <select id="vipEditActive">
         <option value="true" ${p.is_active?"selected":""}>Actif</option>
         <option value="false" ${!p.is_active?"selected":""}>Désactivé</option>
       </select>
+
       <button class="gold-btn primary-full">Enregistrer les modifications</button>
     </form>`;
 
@@ -2661,8 +2979,10 @@ function fillAdminSettings(){
 
   document.getElementById("settingAirtelNumber").value=airtel.number||"";
   document.getElementById("settingAirtelHolder").value=airtel.holder||"";
+
   document.getElementById("settingOrangeNumber").value=orange.number||"";
   document.getElementById("settingOrangeHolder").value=orange.holder||"";
+
   document.getElementById("settingMpesaNumber").value=mpesa.number||"";
   document.getElementById("settingMpesaHolder").value=mpesa.holder||"";
 
@@ -2711,7 +3031,10 @@ async function saveAdminSettings(){
 
   if(!newSettings.platform.name)return toast("Le nom de la plateforme est obligatoire.");
   if(newSettings.withdrawal.minimum_fc<=0)return toast("Minimum de retrait invalide.");
-  if(newSettings.withdrawal.fee_percent<0||newSettings.withdrawal.fee_percent>100)return toast("Pourcentage de frais invalide.");
+
+  if(newSettings.withdrawal.fee_percent<0||newSettings.withdrawal.fee_percent>100){
+    return toast("Pourcentage de frais invalide.");
+  }
 
   if(!newSettings.payments.airtel.number||!newSettings.payments.airtel.holder||
      !newSettings.payments.orange.number||!newSettings.payments.orange.holder||
@@ -2732,6 +3055,7 @@ async function saveAdminSettings(){
       p_key:key,
       p_value:value
     });
+
     if(error){
       toast("Erreur pour "+key+" : "+error.message);
       return;
@@ -2740,6 +3064,7 @@ async function saveAdminSettings(){
 
   platformSettings=newSettings;
   applyPlatformSettings();
+
   toast("Paramètres enregistrés et publiés pour les membres.");
 }
 
@@ -2762,6 +3087,7 @@ async function init(){
 
   if(data.session){
     currentUser=data.session.user;
+
     await loadMyData();
 
     if(currentProfile?.is_blocked===true){
@@ -2775,6 +3101,7 @@ async function init(){
     }
   }else{
     showAuth();
+
     const referral=new URLSearchParams(location.search).get("ref");
     showAuthForm(referral?"signup":"login");
   }
@@ -2785,6 +3112,12 @@ async function init(){
       currentProfile=null;
       currentWallet=null;
       cachedTeamMembers=[];
+
+      if(walletRealtimeChannel){
+        await db.removeChannel(walletRealtimeChannel);
+        walletRealtimeChannel=null;
+      }
+
       showAuth();
     }
   });
