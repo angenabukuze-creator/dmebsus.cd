@@ -149,24 +149,37 @@ label{font-size:14px;font-weight:bold}
 .service-row strong{font-size:15px;flex:1}
 .service-row .arrow{color:#888;font-size:21px}
 
-/* PAIEMENTS */
-.payment-box{padding:15px;background:#fff8e5;border:1px solid #f1d98c;border-radius:12px;margin:14px 0 18px}
-.payment-title{font-weight:bold;color:#604500;margin-bottom:13px;font-size:15px}
-.operator-card{background:white;border:1px solid #eadba9;border-radius:12px;padding:13px;margin:11px 0;display:flex;align-items:center;gap:12px}
+/* PAIEMENTS : AFFICHAGE CLAIR ET COPIE FACILE */
+.payment-box{padding:16px;background:#fff8e5;border:1px solid #f1d98c;border-radius:14px;margin:14px 0 18px}
+.payment-title{font-weight:bold;color:#604500;margin-bottom:10px;font-size:16px}
+.payment-intro{font-size:13px;line-height:1.5;color:#66552a;margin:0 0 14px}
+.operator-card{background:white;border:1px solid #eadba9;border-radius:13px;padding:14px;margin:13px 0;display:grid;grid-template-columns:50px minmax(0,1fr);gap:10px;align-items:center;box-shadow:0 2px 8px #00000008}
 .operator-logo{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:white;font-size:20px;font-weight:bold}
 .airtel-logo{background:#e32929}
 .orange-logo{background:#f28a00}
 .mpesa-logo{background:#287b42}
-.operator-info{flex:1;min-width:0}
-.operator-info strong{display:block;font-size:14px}
-.operator-info span{display:block;color:#777;font-size:12px;margin-top:4px}
-.operator-info .operator-number{font-size:15px;font-weight:bold;color:#171511}
-.copy-payment{border:0;background:#ffbd00;color:#171511;border-radius:9px;padding:10px;font-size:12px;font-weight:bold;white-space:nowrap}
+.operator-info{min-width:0}
+.operator-info strong{display:block;font-size:16px;color:#171511}
+.operator-info span{display:block;color:#666;font-size:12px;margin-top:5px}
+.operator-info .operator-holder{font-size:14px;font-weight:bold;color:#444}
+.operator-info .operator-number{font-size:21px;font-weight:900;letter-spacing:1px;color:#171511;margin-top:7px;overflow-wrap:anywhere}
+.copy-payment{grid-column:1/-1;width:100%;border:0;background:#ffbd00;color:#171511;border-radius:10px;padding:13px;font-size:14px;font-weight:bold}
+.copy-payment:active{transform:scale(.99)}
+.payment-warning{background:#fff1c8;color:#725000;padding:12px;border-radius:10px;font-size:12px;line-height:1.5;margin-top:12px}
 .form-card{background:white;margin:14px;padding:18px;border-radius:14px}
 .form-card h2{margin-top:0}
 .history-item{background:white;margin:10px 14px;padding:14px;border-radius:10px;display:flex;justify-content:space-between;gap:10px;font-size:13px}
 .history-item strong{font-size:14px}
 .history-item .muted{margin:5px 0}
+
+/* SERVICE CLIENT */
+.support-intro{background:#fff8e5;border:1px solid #f1d98c;padding:13px;border-radius:11px;font-size:13px;line-height:1.5;margin-bottom:15px}
+.support-link{display:flex;align-items:center;gap:12px;padding:14px;margin:11px 0;border-radius:12px;text-decoration:none;color:#171511;border:1px solid #eee;background:#fff;box-shadow:0 2px 8px #00000008}
+.support-link-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:white;font-size:23px;flex-shrink:0}
+.support-link-content{flex:1;min-width:0}
+.support-link-content strong{display:block;font-size:14px}
+.support-link-content small{display:block;color:#777;font-size:11px;margin-top:5px;line-height:1.4}
+.support-link-arrow{font-size:22px;color:#777}
 
 /* ADMINISTRATION */
 .admin-hero{margin:14px;padding:20px;border-radius:16px;color:white;background:linear-gradient(130deg,#171511,#604813)}
@@ -246,9 +259,10 @@ label{font-size:14px;font-weight:bold}
   .service-icon{width:46px;height:46px}
   .team-cover{height:180px}
   .salary-table{font-size:11px}
-  .operator-card{gap:8px;padding:10px}
-  .operator-logo{width:40px;height:40px}
-  .copy-payment{padding:9px 7px;font-size:11px}
+  .operator-card{gap:8px;padding:11px}
+  .operator-logo{width:42px;height:42px}
+  .operator-info .operator-number{font-size:19px}
+  .copy-payment{padding:12px;font-size:13px}
   .admin-form-grid,.vip-edit-grid{grid-template-columns:1fr}
 }
 </style>
@@ -517,17 +531,21 @@ label{font-size:14px;font-weight:bold}
     <p class="muted">Recharge disponible 24h/24 et 7j/7. Montant minimum : 6 000 CDF.</p>
 
     <div class="payment-box">
-      <div class="payment-title"><i class="fa-solid fa-building-columns"></i> MODES DE PAIEMENT OFFICIELS</div>
+      <div class="payment-title"><i class="fa-solid fa-building-columns"></i> CHOISISSEZ VOTRE OPÉRATEUR DE PAIEMENT</div>
+      <p class="payment-intro">Sélectionnez un opérateur ci-dessous. Vérifiez le nom du bénéficiaire et copiez le numéro avant d'effectuer votre paiement.</p>
       <div id="paymentMethods"></div>
-      <p style="font-size:12px;line-height:1.5;margin-bottom:0">Effectuez le paiement au numéro correspondant. Ensuite, remplissez le formulaire avec votre numéro expéditeur et la référence de transaction. Votre solde sera crédité une seule fois après validation par l'équipe technique.</p>
+      <div class="payment-warning">
+        <i class="fa-solid fa-circle-info"></i>
+        Après votre paiement, remplissez le formulaire ci-dessous avec le numéro qui a envoyé l'argent et la référence de la transaction. Votre solde sera crédité après validation de la demande.
+      </div>
     </div>
 
     <form id="depositForm">
       <label>Montant en CDF</label>
       <input id="depositAmount" type="number" min="6000" required>
-      <label>Mode de paiement</label>
+      <label>Mode de paiement utilisé</label>
       <select id="depositMethod" required>
-        <option value="">Choisir</option>
+        <option value="">Choisir votre opérateur</option>
         <option value="Airtel Money">Airtel Money</option>
         <option value="Orange Money">Orange Money</option>
         <option value="M-Pesa">M-Pesa</option>
@@ -670,30 +688,36 @@ label{font-size:14px;font-weight:bold}
 
       <div class="settings-block">
         <h4>Numéros de paiement</h4>
+        <p class="small-help">Indiquez le numéro Mobile Money exact et le nom du titulaire pour chaque opérateur. Ces informations seront affichées aux membres sur la page Recharger.</p>
+
         <label>Airtel Money — Numéro</label>
-        <input id="settingAirtelNumber">
-        <label>Airtel Money — Titulaire</label>
-        <input id="settingAirtelHolder">
+        <input id="settingAirtelNumber" type="tel" placeholder="Exemple : 0992443868">
+        <label>Airtel Money — Nom du titulaire</label>
+        <input id="settingAirtelHolder" placeholder="Nom du bénéficiaire">
+
         <hr class="admin-separator">
+
         <label>Orange Money — Numéro</label>
-        <input id="settingOrangeNumber">
-        <label>Orange Money — Titulaire</label>
-        <input id="settingOrangeHolder">
+        <input id="settingOrangeNumber" type="tel" placeholder="Exemple : 0850846927">
+        <label>Orange Money — Nom du titulaire</label>
+        <input id="settingOrangeHolder" placeholder="Nom du bénéficiaire">
+
         <hr class="admin-separator">
+
         <label>M-Pesa — Numéro</label>
-        <input id="settingMpesaNumber">
-        <label>M-Pesa — Titulaire</label>
-        <input id="settingMpesaHolder">
+        <input id="settingMpesaNumber" type="tel" placeholder="Exemple : 0861823723">
+        <label>M-Pesa — Nom du titulaire</label>
+        <input id="settingMpesaHolder" placeholder="Nom du bénéficiaire">
       </div>
 
       <div class="settings-block">
         <h4>Service client et assistance</h4>
-        <label>Lien WhatsApp</label>
-        <input id="settingWhatsApp">
-        <label>Lien Telegram assistance</label>
-        <input id="settingTelegram">
-        <label>Lien canal Telegram</label>
-        <input id="settingTelegramChannel">
+        <label>Lien du groupe WhatsApp</label>
+        <input id="settingWhatsApp" type="url" placeholder="https://chat.whatsapp.com/...">
+        <label>Lien du groupe Telegram assistance</label>
+        <input id="settingTelegram" type="url" placeholder="https://t.me/...">
+        <label>Lien du canal officiel Telegram</label>
+        <input id="settingTelegramChannel" type="url" placeholder="https://t.me/...">
       </div>
 
       <div class="settings-block">
@@ -1042,6 +1066,7 @@ function openPage(id){
   if(id==="mePage"){loadMyData();loadPersonalTotals();}
   if(id==="teamPage")loadTeamData();
   if(id==="homePage"){loadMyData();loadPersonalTotals();}
+  if(id==="depositPage")renderPaymentMethods();
   if(id==="withdrawPage"){loadSavedWithdrawalAccount();updateWithdrawalSchedule();}
   if(id==="adminPage"){loadAdminOverview();openAdminTab("dashboard");}
 
@@ -1173,19 +1198,22 @@ async function loadPersonalTotals(){
 ===================================================== */
 
 async function copyText(text){
-  if(!text)return toast("Aucune information à copier.");
+  const value=String(text||"").trim();
+  if(!value)return toast("Aucune information à copier.");
 
   try{
-    await navigator.clipboard.writeText(text);
-    toast("Copié avec succès.");
+    await navigator.clipboard.writeText(value);
+    toast("Numéro copié. Vous pouvez le coller dans Mobile Money.");
   }catch(e){
     const input=document.createElement("textarea");
-    input.value=text;
+    input.value=value;
+    input.style.position="fixed";
+    input.style.opacity="0";
     document.body.appendChild(input);
     input.select();
-    document.execCommand("copy");
+    const copied=document.execCommand("copy");
     input.remove();
-    toast("Copié avec succès.");
+    toast(copied?"Numéro copié. Vous pouvez le coller dans Mobile Money.":"Copie impossible sur cet appareil.");
   }
 }
 
@@ -1384,7 +1412,6 @@ async function loadTeamData(){
   document.getElementById("lv3Members").textContent=level3.length;
   document.getElementById("teamMemberCount").textContent=members.length;
 
-  /* L'ancien texte de statut de l'équipe est volontairement laissé vide. */
   document.getElementById("salaryStatus").textContent="";
 }
 
@@ -1458,26 +1485,38 @@ function showWeeklySalary(){
 
 function renderPaymentMethods(){
   const p=platformSettings.payments||DEFAULT_SETTINGS.payments;
+
   const items=[
     {key:"airtel",name:"Airtel Money",logo:"A",cls:"airtel-logo"},
     {key:"orange",name:"Orange Money",logo:"O",cls:"orange-logo"},
     {key:"mpesa",name:"M-Pesa",logo:"M",cls:"mpesa-logo"}
   ];
 
-  document.getElementById("paymentMethods").innerHTML=items.map(item=>{
+  const container=document.getElementById("paymentMethods");
+  if(!container)return;
+
+  container.innerHTML=items.map(item=>{
     let value=p[item.key];
     if(typeof value==="string")value={number:value,holder:""};
     value=value||{};
+
+    const number=String(value.number||"").trim();
+    const holder=String(value.holder||"").trim();
+
     return `
       <div class="operator-card">
         <div class="operator-logo ${item.cls}">${item.logo}</div>
         <div class="operator-info">
           <strong>${item.name}</strong>
-          <span>Titulaire : ${safe(value.holder||"")}</span>
-          <span class="operator-number">${safe(value.number||"Numéro à configurer")}</span>
+          <span class="operator-holder">Bénéficiaire : ${safe(holder||"Nom non configuré")}</span>
+          <span>Numéro de paiement</span>
+          <span class="operator-number">${safe(number||"Numéro non configuré")}</span>
         </div>
-        <button class="copy-payment" onclick="copyText('${safe(value.number||"")}')">
-          <i class="fa-regular fa-copy"></i> Copier
+        <button type="button" class="copy-payment"
+          onclick="copyText('${safe(number)}')"
+          ${number?"":"disabled"}>
+          <i class="fa-regular fa-copy"></i>
+          COPIER LE NUMÉRO ${item.name.toUpperCase()}
         </button>
       </div>`;
   }).join("");
@@ -1517,21 +1556,59 @@ async function loadPlatformSettings(){
   applyPlatformSettings();
 }
 
+/* SERVICE CLIENT : BOUTONS DIRECTS WHATSAPP ET TELEGRAM */
+
 function showSupport(){
   const a=platformSettings.assistance||DEFAULT_SETTINGS.assistance;
+
   const items=[
-    {url:a.whatsapp,label:"Groupe WhatsApp",icon:"fa-brands fa-whatsapp"},
-    {url:a.telegram,label:"Assistance Telegram",icon:"fa-brands fa-telegram"},
-    {url:a.channel,label:"Canal NOREVA LIFE",icon:"fa-brands fa-telegram"}
+    {
+      url:a.whatsapp,
+      label:"Groupe WhatsApp",
+      detail:"Rejoignez notre groupe WhatsApp officiel pour demander de l'aide et échanger avec la communauté.",
+      icon:"fa-brands fa-whatsapp",
+      color:"#13b85a",
+      action:"OUVRIR WHATSAPP"
+    },
+    {
+      url:a.telegram,
+      label:"Groupe Telegram assistance",
+      detail:"Rejoignez le groupe Telegram pour contacter l'équipe et obtenir de l'assistance.",
+      icon:"fa-brands fa-telegram",
+      color:"#229ed9",
+      action:"OUVRIR TELEGRAM"
+    },
+    {
+      url:a.channel,
+      label:"Canal officiel NOREVA LIFE",
+      detail:"Suivez les annonces et les informations officielles de NOREVA LIFE.",
+      icon:"fa-brands fa-telegram",
+      color:"#168ac0",
+      action:"SUIVRE LE CANAL"
+    }
   ];
 
   document.getElementById("modalTitle").textContent="Service client "+(platformSettings.platform.name||"NOREVA LIFE");
-  document.getElementById("modalContent").innerHTML=
-    '<p>Rejoignez nos espaces officiels pour obtenir de l’assistance.</p>'+
-    items.map(x=>x.url?`
-      <p><a href="${safe(x.url)}" target="_blank" rel="noopener"
-      class="gold-btn" style="display:block;text-align:center;text-decoration:none">
-      <i class="${x.icon}"></i> ${x.label}</a></p>`:"").join("");
+
+  document.getElementById("modalContent").innerHTML=`
+    <div class="support-intro">
+      <i class="fa-solid fa-headset"></i>
+      <strong>Besoin d'aide ?</strong><br>
+      Choisissez un service ci-dessous. Appuyez sur le bouton correspondant pour ouvrir directement WhatsApp ou Telegram.
+    </div>
+    ${items.map(item=>item.url?`
+      <a href="${safe(item.url)}" target="_blank" rel="noopener noreferrer" class="support-link">
+        <span class="support-link-icon" style="background:${item.color}">
+          <i class="${item.icon}"></i>
+        </span>
+        <span class="support-link-content">
+          <strong>${item.label}</strong>
+          <small>${item.detail}</small>
+          <small style="font-weight:bold;color:#8a6500;margin-top:8px">${item.action}</small>
+        </span>
+        <span class="support-link-arrow">›</span>
+      </a>`:"").join("")}
+  `;
 
   document.getElementById("detailsModal").classList.add("show");
 }
@@ -1605,7 +1682,6 @@ document.getElementById("depositForm").addEventListener("submit",async e=>{
   toast("Demande envoyée. Votre solde augmentera après validation par l'équipe technique.");
 });
 
-/* Nouveau gestionnaire retrait : horaires Kinshasa + mémorisation des coordonnées. */
 document.getElementById("withdrawForm").addEventListener("submit",async e=>{
   e.preventDefault();
 
@@ -1659,7 +1735,7 @@ document.getElementById("withdrawForm").addEventListener("submit",async e=>{
 setInterval(updateWithdrawalSchedule,30000);
 
 /* =====================================================
-   HISTORIQUE : CATÉGORIES DISTINCTES
+   HISTORIQUE
 ===================================================== */
 
 function transactionLabel(type){
@@ -1728,7 +1804,7 @@ async function loadHistory(){
 }
 
 /* =====================================================
-   MOT DE PASSE : ANCIEN + NOUVEAU + CONFIRMATION
+   MOT DE PASSE
 ===================================================== */
 
 function showPasswordChange(){
@@ -2019,7 +2095,7 @@ async function showGiftClaims(giftId,code){
   }
 
   const ids=[...new Set(claims.map(c=>c.user_id))];
-  const {data:profiles, error:profileError}=await db.from("profiles")
+  const {data:profiles,error:profileError}=await db.from("profiles")
     .select("id,full_name,phone")
     .in("id",ids);
 
@@ -2565,7 +2641,7 @@ function adminEditVIP(id){
 }
 
 /* =====================================================
-   ADMIN : PARAMÈTRES
+   ADMIN : PARAMÈTRES DE PAIEMENT ET ASSISTANCE
 ===================================================== */
 
 function fillAdminSettings(){
@@ -2637,6 +2713,12 @@ async function saveAdminSettings(){
   if(newSettings.withdrawal.minimum_fc<=0)return toast("Minimum de retrait invalide.");
   if(newSettings.withdrawal.fee_percent<0||newSettings.withdrawal.fee_percent>100)return toast("Pourcentage de frais invalide.");
 
+  if(!newSettings.payments.airtel.number||!newSettings.payments.airtel.holder||
+     !newSettings.payments.orange.number||!newSettings.payments.orange.holder||
+     !newSettings.payments.mpesa.number||!newSettings.payments.mpesa.holder){
+    return toast("Complétez le numéro et le nom du bénéficiaire pour chaque opérateur.");
+  }
+
   const entries=[
     ["platform",newSettings.platform],
     ["announcement",newSettings.announcement],
@@ -2658,7 +2740,7 @@ async function saveAdminSettings(){
 
   platformSettings=newSettings;
   applyPlatformSettings();
-  toast("Paramètres enregistrés et publiés.");
+  toast("Paramètres enregistrés et publiés pour les membres.");
 }
 
 /* =====================================================
