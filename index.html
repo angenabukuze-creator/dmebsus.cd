@@ -338,6 +338,18 @@ label{font-size:14px;font-weight:bold}
     </div>
   </div>
 
+  <!-- MODES DE PAIEMENT AUSSI VISIBLES SUR L'ACCUEIL -->
+  <div class="card">
+    <h3><i class="fa-solid fa-building-columns" style="color:#bd8a13"></i> Modes de paiement officiels</h3>
+    <p class="muted" style="font-size:13px;line-height:1.5">
+      Choisissez votre opérateur pour effectuer votre paiement. Copiez le numéro du bénéficiaire avant de faire votre recharge.
+    </p>
+    <div id="homePaymentMethods"></div>
+    <button class="gold-btn primary-full" onclick="openPage('depositPage')">
+      <i class="fa-solid fa-wallet"></i> Faire une recharge
+    </button>
+  </div>
+
   <div class="card">
     <h3>Découvrez <span class="brand-name">NOREVA LIFE</span></h3>
     <p><i class="fa-solid fa-droplet" style="color:#d9a900"></i> Huiles de beauté</p>
@@ -481,7 +493,7 @@ label{font-size:14px;font-weight:bold}
     </div>
     <div class="service-row" onclick="showSupport()">
       <div class="service-icon" style="background:#08c653"><i class="fa-solid fa-headset"></i></div>
-      <strong>Service client</strong><span class="arrow">›</span>
+      <strong>Service client et groupes officiels</strong><span class="arrow">›</span>
     </div>
     <div class="service-row" onclick="showInfo('Télécharger l’application','Le lien de téléchargement sera ajouté lorsqu’il sera disponible.')">
       <div class="service-icon" style="background:#087fe5"><i class="fa-solid fa-mobile-screen-button"></i></div>
@@ -1464,7 +1476,7 @@ function renderPaymentMethods(){
     {key:"mpesa",name:"M-Pesa",logo:"M",cls:"mpesa-logo"}
   ];
 
-  document.getElementById("paymentMethods").innerHTML=items.map(item=>{
+  const markup=items.map(item=>{
     let value=p[item.key];
     if(typeof value==="string")value={number:value,holder:""};
     value=value||{};
@@ -1481,6 +1493,13 @@ function renderPaymentMethods(){
         </button>
       </div>`;
   }).join("");
+
+  /* Les mêmes modes de paiement s'affichent sur l'accueil et le rechargement. */
+  const homeContainer=document.getElementById("homePaymentMethods");
+  const depositContainer=document.getElementById("paymentMethods");
+
+  if(homeContainer)homeContainer.innerHTML=markup;
+  if(depositContainer)depositContainer.innerHTML=markup;
 }
 
 function applyPlatformSettings(){
@@ -1520,14 +1539,14 @@ async function loadPlatformSettings(){
 function showSupport(){
   const a=platformSettings.assistance||DEFAULT_SETTINGS.assistance;
   const items=[
-    {url:a.whatsapp,label:"Groupe WhatsApp",icon:"fa-brands fa-whatsapp"},
-    {url:a.telegram,label:"Assistance Telegram",icon:"fa-brands fa-telegram"},
-    {url:a.channel,label:"Canal NOREVA LIFE",icon:"fa-brands fa-telegram"}
+    {url:a.whatsapp,label:"Groupe officiel WhatsApp",icon:"fa-brands fa-whatsapp"},
+    {url:a.telegram,label:"Groupe officiel Telegram",icon:"fa-brands fa-telegram"},
+    {url:a.channel,label:"Chaîne Telegram NOREVA LIFE",icon:"fa-brands fa-telegram"}
   ];
 
   document.getElementById("modalTitle").textContent="Service client "+(platformSettings.platform.name||"NOREVA LIFE");
   document.getElementById("modalContent").innerHTML=
-    '<p>Rejoignez nos espaces officiels pour obtenir de l’assistance.</p>'+
+    '<p>Contactez notre équipe et rejoignez les espaces officiels de NOREVA LIFE :</p>'+
     items.map(x=>x.url?`
       <p><a href="${safe(x.url)}" target="_blank" rel="noopener"
       class="gold-btn" style="display:block;text-align:center;text-decoration:none">
