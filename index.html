@@ -169,9 +169,44 @@ label{font-size:14px;font-weight:bold}
 .payment-warning{background:#fff1c8;color:#725000;padding:12px;border-radius:10px;font-size:12px;line-height:1.5;margin-top:12px}
 .form-card{background:white;margin:14px;padding:18px;border-radius:14px}
 .form-card h2{margin-top:0}
-.history-item{background:white;margin:10px 14px;padding:14px;border-radius:10px;display:flex;justify-content:space-between;gap:10px;font-size:13px}
-.history-item strong{font-size:14px}
-.history-item .muted{margin:5px 0}
+
+/* HISTORIQUE */
+.history-filters-wrap{padding:0 14px 8px}
+.history-filters-title{font-size:13px;color:#777;margin:0 0 10px}
+.history-filters{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:thin}
+.history-filter{flex-shrink:0;border:1px solid #e0d7bd;background:white;color:#51472f;border-radius:22px;padding:10px 13px;font-weight:bold;font-size:12px}
+.history-filter.active{background:#29251c;color:#ffdf86;border-color:#29251c}
+.history-filter span{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;margin-left:5px;border-radius:20px;background:#f1ead8;color:#5d4b1c;font-size:10px}
+.history-filter.active span{background:#ffbd00;color:#171511}
+.history-summary{margin:0 14px 12px;padding:14px 16px;background:linear-gradient(130deg,#29251c,#171511);border-radius:13px;color:white}
+.history-summary span{font-size:12px;color:#e0d5b8}
+.history-summary strong{display:block;font-size:21px;color:#ffdf86;margin-top:6px}
+.history-item{background:white;margin:10px 14px;padding:14px;border-radius:12px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;box-shadow:0 2px 8px #00000008;border:1px solid #eeeeee}
+.history-left{display:flex;align-items:flex-start;gap:11px;min-width:0;flex:1}
+.history-icon{width:43px;height:43px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px}
+.history-icon.deposit{background:#e3f7e8;color:#18823a}
+.history-icon.withdrawal{background:#ffe8e8;color:#bd3333}
+.history-icon.bonus{background:#fff1c9;color:#a16d00}
+.history-icon.gift{background:#f1e8ff;color:#7040a0}
+.history-icon.earning{background:#e3f0ff;color:#2464a0}
+.history-icon.commission{background:#e3f7f2;color:#16816a}
+.history-icon.adjustment{background:#eeeeee;color:#555}
+.history-icon.other{background:#f1f1f1;color:#555}
+.history-text{min-width:0}
+.history-text strong{display:block;font-size:14px;color:#25221b;overflow-wrap:anywhere}
+.history-description{font-size:12px;color:#777;line-height:1.45;margin-top:5px;overflow-wrap:anywhere}
+.history-date{font-size:11px;color:#999;margin-top:7px}
+.history-right{text-align:right;flex-shrink:0;min-width:95px}
+.history-amount{font-size:15px;font-weight:900;white-space:nowrap}
+.history-amount.income{color:#18823a}
+.history-amount.expense{color:#bd3333}
+.history-status{display:inline-block;border-radius:20px;padding:5px 8px;font-size:10px;font-weight:bold;margin-top:8px;background:#eee;color:#555}
+.history-status.green{background:#dff5e5;color:#17652c}
+.history-status.red{background:#ffe1e1;color:#9c2020}
+.history-status.gold{background:#fff0c2;color:#725000}
+.history-count{font-size:12px;color:#888;padding:8px 14px 15px}
+.history-empty{margin:12px 14px;background:white;border-radius:13px;padding:30px 18px;text-align:center;color:#888;line-height:1.6}
+.history-empty i{display:block;font-size:32px;color:#d6ad42;margin-bottom:12px}
 
 /* SERVICE CLIENT */
 .support-intro{background:#fff8e5;border:1px solid #f1d98c;padding:13px;border-radius:11px;font-size:13px;line-height:1.5;margin-bottom:15px}
@@ -265,6 +300,11 @@ label{font-size:14px;font-weight:bold}
   .operator-info .operator-number{font-size:19px}
   .copy-payment{padding:12px;font-size:13px}
   .admin-form-grid,.vip-edit-grid{grid-template-columns:1fr}
+  .history-item{padding:11px;gap:7px}
+  .history-icon{width:38px;height:38px}
+  .history-right{min-width:82px}
+  .history-amount{font-size:13px}
+  .history-text strong{font-size:13px}
 }
 </style>
 </head>
@@ -592,8 +632,31 @@ label{font-size:14px;font-weight:bold}
 
 <!-- HISTORIQUE -->
 <section id="historyPage" class="page">
-  <div class="top-title">Historique</div>
-  <div id="historyList"><div class="empty">Chargement...</div></div>
+  <div class="top-title">Historique des opérations</div>
+
+  <div class="history-summary">
+    <span>Nombre total d'opérations affichées</span>
+    <strong id="historyTotalCount">0 opération</strong>
+  </div>
+
+  <div class="history-filters-wrap">
+    <p class="history-filters-title">Filtrer mes opérations :</p>
+    <div class="history-filters" id="historyFilters">
+      <button class="history-filter active" data-history-filter="all" onclick="setHistoryFilter('all')">Tout <span>0</span></button>
+      <button class="history-filter" data-history-filter="deposit" onclick="setHistoryFilter('deposit')">Dépôts <span>0</span></button>
+      <button class="history-filter" data-history-filter="withdrawal" onclick="setHistoryFilter('withdrawal')">Retraits <span>0</span></button>
+      <button class="history-filter" data-history-filter="bonus" onclick="setHistoryFilter('bonus')">Bonus <span>0</span></button>
+      <button class="history-filter" data-history-filter="gift" onclick="setHistoryFilter('gift')">Codes cadeaux <span>0</span></button>
+      <button class="history-filter" data-history-filter="earning" onclick="setHistoryFilter('earning')">Revenus VIP <span>0</span></button>
+      <button class="history-filter" data-history-filter="commission" onclick="setHistoryFilter('commission')">Parrainage <span>0</span></button>
+      <button class="history-filter" data-history-filter="adjustment" onclick="setHistoryFilter('adjustment')">Ajustements <span>0</span></button>
+      <button class="history-filter" data-history-filter="other" onclick="setHistoryFilter('other')">Autres <span>0</span></button>
+    </div>
+  </div>
+
+  <div id="historyList">
+    <div class="empty">Chargement de votre historique...</div>
+  </div>
 </section>
 
 <!-- ADMINISTRATION -->
@@ -664,7 +727,7 @@ label{font-size:14px;font-weight:bold}
     <div class="admin-panel">
       <h3><i class="fa-solid fa-money-bill-transfer"></i> Gestion des retraits</h3>
       <button class="gold-btn" onclick="loadAdminWithdrawals()">Actualiser</button>
-      <div class="admin-note">Le bouton de confirmation marque le retrait comme payé et débite le portefeuille. Effectuez d'abord le transfert Mobile Money réel.</div>
+      <div class="admin-note">Le bouton de confirmation marque le retrait comme payé. Effectuez d'abord le transfert Mobile Money réel.</div>
       <div id="adminWithdrawalsList"><div class="admin-empty">Chargement des retraits...</div></div>
     </div>
   </div>
@@ -837,6 +900,10 @@ let adminMembersCache = [];
 let adminVIPCache = [];
 let walletRealtimeChannel = null;
 
+/* Variables utilisées par le nouvel historique */
+let historyEvents = [];
+let historySelectedFilter = "all";
+
 const DEFAULT_SETTINGS = {
   platform:{name:"NOREVA LIFE"},
   withdrawal:{minimum_fc:5000,fee_percent:20},
@@ -847,7 +914,7 @@ const DEFAULT_SETTINGS = {
   },
   assistance:{
     whatsapp:"https://chat.whatsapp.com/JAEnt1ENYkb6FCcMrchVKB?s=cl&p=a&iam=2",
-    telegram:"https://t.me/+pygkcNbMWo9mMTA0",
+    telegram:"https://t.me/+pykKTZJJPqH85NDNk",
     channel:"https://t.me/norevalife"
   },
   announcement:{message:"Bienvenue chez NOREVA LIFE — Découvrez le marché et nos offres."}
@@ -877,8 +944,6 @@ function safe(value){
   })[c]);
 }
 
-/* Les valeurs restent en anglais dans la base pour préserver les règles SQL.
-   Elles sont simplement affichées en français dans l'application. */
 function statusLabel(status){
   const value=String(status||"").toLowerCase().trim();
 
@@ -969,8 +1034,6 @@ function updateWithdrawalSchedule(){
     :"Les retraits sont fermés actuellement. Ils sont ouverts tous les jours de 09h00 à 18h00, heure de Kinshasa.";
 }
 
-/* Actualisation du solde lorsque le portefeuille change dans Supabase.
-   La mise à jour en direct dépend de l'activation de Realtime sur la table wallets. */
 async function subscribeToMyWallet(){
   if(!currentUser)return;
 
@@ -1122,6 +1185,7 @@ async function logout(){
   currentProfile=null;
   currentWallet=null;
   cachedTeamMembers=[];
+  historyEvents=[];
 
   showAuth();
   showAuthForm("login");
@@ -1287,7 +1351,7 @@ async function copyText(text){
 
   try{
     await navigator.clipboard.writeText(value);
-    toast("Numéro copié. Vous pouvez le coller dans Mobile Money.");
+    toast("Information copiée.");
   }catch(e){
     const input=document.createElement("textarea");
     input.value=value;
@@ -1297,7 +1361,7 @@ async function copyText(text){
     input.select();
     const copied=document.execCommand("copy");
     input.remove();
-    toast(copied?"Numéro copié. Vous pouvez le coller dans Mobile Money.":"Copie impossible sur cet appareil.");
+    toast(copied?"Information copiée.":"Copie impossible sur cet appareil.");
   }
 }
 
@@ -1452,8 +1516,6 @@ async function showMyRequests(){
 async function requestVIP(code){
   if(!currentUser)return toast("Connectez-vous pour acheter un VIP.");
 
-  /* Recharge le solde depuis Supabase avant de vérifier le prix.
-     Ainsi, un dépôt qui vient d'être validé sera pris en compte. */
   await loadMyData();
 
   const {data:product,error:productError}=await db
@@ -1838,10 +1900,6 @@ document.getElementById("depositForm").addEventListener("submit",async e=>{
   button.disabled=true;
   button.textContent="Envoi en cours...";
 
-  /*
-    CORRECTION IMPORTANTE :
-    Le nom exact du paramètre SQL est p_amount_fc, et non p_amount.
-  */
   const {error}=await db.rpc("request_deposit",{
     p_amount_fc:amount,
     p_payment_method:method,
@@ -1916,7 +1974,6 @@ document.getElementById("withdrawForm").addEventListener("submit",async e=>{
 
 setInterval(updateWithdrawalSchedule,30000);
 
-/* Actualise le solde lorsque le membre revient sur le site ou l'application. */
 window.addEventListener("focus",async()=>{
   if(currentUser){
     await loadMyData();
@@ -1924,28 +1981,295 @@ window.addEventListener("focus",async()=>{
 });
 
 /* =====================================================
-   HISTORIQUE
+   HISTORIQUE COMPLET AVEC CATÉGORIES ET FILTRES
 ===================================================== */
 
-function transactionLabel(type){
-  const value=String(type||"").toLowerCase();
+/*
+  Les opérations sont lues depuis :
+  - wallet_transactions : bonus, revenus VIP, commissions, dépôts/retraits enregistrés ;
+  - deposits : demandes de dépôt, y compris en attente ;
+  - withdrawals : demandes de retrait, y compris en attente ;
+  - gift_code_claims : identification des codes cadeaux.
 
-  if(value==="deposit"||value.includes("depot"))return "Dépôt";
-  if(value==="withdrawal"||value.includes("retrait"))return "Retrait";
-  if(value==="earning"||value.includes("revenu"))return "Revenu VIP";
-  if(value==="commission")return "Commission";
-  if(value==="bonus")return "Bonus";
-  if(value==="adjustment")return "Ajustement";
+  Les liens deposit_id et withdrawal_id évitent d'afficher deux fois
+  une même opération lorsque la transaction existe déjà.
+*/
 
-  return type||"Transaction";
+function getHistoryCategory(transaction,giftClaims=[]){
+  const type=String(transaction.transaction_type||transaction.type||"").toLowerCase().trim();
+  const description=String(transaction.description||"").toLowerCase();
+
+  const mentionsGift=/code cadeau|code-cadeau|gift code|gift_code|cadeau/.test(description);
+
+  if(
+    type==="gift_code"||
+    type==="gift-code"||
+    type==="gift"||
+    mentionsGift||
+    transaction.is_gift_code===true
+  ){
+    return {
+      key:"gift",
+      label:"Code cadeau",
+      icon:"fa-ticket",
+      iconClass:"gift",
+      direction:"income"
+    };
+  }
+
+  if(type==="deposit"||type.includes("depot")||type.includes("deposit")){
+    return {
+      key:"deposit",
+      label:"Dépôt",
+      icon:"fa-arrow-down-to-line",
+      iconClass:"deposit",
+      direction:"income"
+    };
+  }
+
+  if(type==="withdrawal"||type.includes("retrait")||type.includes("withdraw")){
+    return {
+      key:"withdrawal",
+      label:"Retrait",
+      icon:"fa-arrow-up-from-line",
+      iconClass:"withdrawal",
+      direction:"expense"
+    };
+  }
+
+  if(type==="earning"||type.includes("revenu")||type.includes("vip_earning")||type.includes("vip earning")){
+    return {
+      key:"earning",
+      label:"Revenu VIP",
+      icon:"fa-chart-line",
+      iconClass:"earning",
+      direction:"income"
+    };
+  }
+
+  if(type==="commission"||type.includes("commission")||type.includes("parrain")){
+    return {
+      key:"commission",
+      label:"Commission de parrainage",
+      icon:"fa-users",
+      iconClass:"commission",
+      direction:"income"
+    };
+  }
+
+  if(type==="bonus"){
+    return {
+      key:"bonus",
+      label:"Bonus",
+      icon:"fa-gift",
+      iconClass:"bonus",
+      direction:"income"
+    };
+  }
+
+  if(type==="adjustment"||type.includes("adjust")){
+    return {
+      key:"adjustment",
+      label:"Ajustement",
+      icon:"fa-sliders",
+      iconClass:"adjustment",
+      direction:"neutral"
+    };
+  }
+
+  return {
+    key:"other",
+    label:transaction.transaction_type||"Autre opération",
+    icon:"fa-receipt",
+    iconClass:"other",
+    direction:"neutral"
+  };
+}
+
+function historyDatesMatch(dateA,dateB,maxDifferenceMs=180000){
+  if(!dateA||!dateB)return false;
+
+  const a=new Date(dateA).getTime();
+  const b=new Date(dateB).getTime();
+
+  if(!Number.isFinite(a)||!Number.isFinite(b))return false;
+
+  return Math.abs(a-b)<=maxDifferenceMs;
+}
+
+function historyAmountsMatch(a,b){
+  return Math.abs(Number(a||0)-Number(b||0))<0.01;
+}
+
+function findGiftClaimForTransaction(transaction,giftClaims,usedClaims){
+  const amount=Number(transaction.amount||0);
+  const date=transaction.created_at;
+
+  const description=String(transaction.description||"").toLowerCase();
+  if(/code cadeau|code-cadeau|gift code|gift_code|cadeau/.test(description)){
+    return {claim:null,index:-1};
+  }
+
+  for(let i=0;i<giftClaims.length;i++){
+    if(usedClaims.has(i))continue;
+
+    const claim=giftClaims[i];
+    const claimAmount=Number(claim.amount??claim.amount_fc??0);
+    const claimDate=claim.claimed_at||claim.created_at;
+
+    if(
+      historyAmountsMatch(amount,claimAmount)&&
+      historyDatesMatch(date,claimDate,120000)
+    ){
+      usedClaims.add(i);
+      return {claim,index:i};
+    }
+  }
+
+  return {claim:null,index:-1};
+}
+
+function setHistoryFilter(filter){
+  historySelectedFilter=filter;
+
+  document.querySelectorAll("[data-history-filter]").forEach(button=>{
+    button.classList.toggle("active",button.dataset.historyFilter===filter);
+  });
+
+  renderHistoryEvents();
+}
+
+function historyStatusClass(status){
+  const value=String(status||"").toLowerCase().trim();
+
+  if(["approved","validated","completed","paid","success","successful","active"].includes(value))return "green";
+  if(["rejected","refused","declined","failed","cancelled","canceled"].includes(value))return "red";
+  if(value==="pending")return "gold";
+
+  return "";
+}
+
+function updateHistoryFilterCounts(){
+  const counts={
+    all:historyEvents.length,
+    deposit:0,
+    withdrawal:0,
+    bonus:0,
+    gift:0,
+    earning:0,
+    commission:0,
+    adjustment:0,
+    other:0
+  };
+
+  historyEvents.forEach(event=>{
+    if(counts[event.category.key]!==undefined){
+      counts[event.category.key]++;
+    }
+  });
+
+  document.querySelectorAll("[data-history-filter]").forEach(button=>{
+    const filter=button.dataset.historyFilter;
+    const count=counts[filter]||0;
+    const badge=button.querySelector("span");
+    if(badge)badge.textContent=count;
+  });
+}
+
+function renderHistoryEvents(){
+  const container=document.getElementById("historyList");
+  if(!container)return;
+
+  const filtered=historySelectedFilter==="all"
+    ?historyEvents
+    :historyEvents.filter(event=>event.category.key===historySelectedFilter);
+
+  document.getElementById("historyTotalCount").textContent=
+    filtered.length+" opération"+(filtered.length>1?"s":"");
+
+  updateHistoryFilterCounts();
+
+  if(!filtered.length){
+    const label=historySelectedFilter==="all"
+      ?"Aucune opération pour le moment."
+      :"Aucune opération dans cette catégorie.";
+
+    container.innerHTML=`
+      <div class="history-empty">
+        <i class="fa-regular fa-folder-open"></i>
+        ${safe(label)}
+      </div>`;
+    return;
+  }
+
+  container.innerHTML=filtered.map(event=>{
+    const category=event.category;
+    const amount=Number(event.amount||0);
+    const amountPrefix=category.direction==="expense"?"−":category.direction==="income"?"+":"";
+    const amountClass=category.direction==="expense"?"expense":category.direction==="income"?"income":"";
+    const status=statusLabel(event.status);
+    const description=event.description||"Opération effectuée sur NOREVA LIFE";
+
+    return `
+      <div class="history-item">
+        <div class="history-left">
+          <div class="history-icon ${category.iconClass}">
+            <i class="fa-solid ${category.icon}"></i>
+          </div>
+
+          <div class="history-text">
+            <strong>${safe(category.label)}</strong>
+            <div class="history-description">${safe(description)}</div>
+            <div class="history-date">
+              <i class="fa-regular fa-clock"></i>
+              ${safe(kinshasaDateTime(event.created_at))}
+            </div>
+          </div>
+        </div>
+
+        <div class="history-right">
+          <div class="history-amount ${amountClass}">
+            ${amountPrefix} ${formatMoney(amount)} FC
+          </div>
+          <span class="history-status ${historyStatusClass(event.status)}">
+            ${safe(status)}
+          </span>
+        </div>
+      </div>`;
+  }).join("")+
+  `<div class="history-count">${filtered.length} opération${filtered.length>1?"s":""
+  } dans cette liste</div>`;
 }
 
 async function loadHistory(){
   const container=document.getElementById("historyList");
-  if(!currentUser)return;
 
-  const [txResult,giftResult]=await Promise.all([
+  if(!currentUser){
+    container.innerHTML='<div class="history-empty">Connectez-vous pour consulter votre historique.</div>';
+    return;
+  }
+
+  container.innerHTML='<div class="empty"><i class="fa-solid fa-spinner fa-spin"></i><br>Chargement de vos opérations...</div>';
+
+  const [
+    txResult,
+    depositResult,
+    withdrawalResult,
+    giftResult
+  ]=await Promise.all([
     db.from("wallet_transactions")
+      .select("*")
+      .eq("user_id",currentUser.id)
+      .order("created_at",{ascending:false})
+      .limit(200),
+
+    db.from("deposits")
+      .select("*")
+      .eq("user_id",currentUser.id)
+      .order("created_at",{ascending:false})
+      .limit(100),
+
+    db.from("withdrawals")
       .select("*")
       .eq("user_id",currentUser.id)
       .order("created_at",{ascending:false})
@@ -1954,48 +2278,212 @@ async function loadHistory(){
     db.from("gift_code_claims")
       .select("*")
       .eq("user_id",currentUser.id)
+      .order("created_at",{ascending:false})
+      .limit(100)
   ]);
 
   if(txResult.error){
-    container.innerHTML='<div class="empty">Historique indisponible pour le moment.</div>';
+    console.error("Historique des transactions :",txResult.error);
+    container.innerHTML='<div class="history-empty"><i class="fa-solid fa-triangle-exclamation"></i>Impossible de charger les transactions. Vérifiez les autorisations de lecture de votre compte.</div>';
     return;
   }
 
-  const data=txResult.data||[];
-  const gifts=giftResult.error?[]:(giftResult.data||[]);
+  const transactions=txResult.data||[];
+  const deposits=depositResult.error?[]:(depositResult.data||[]);
+  const withdrawals=withdrawalResult.error?[]:(withdrawalResult.data||[]);
+  const giftClaims=giftResult.error?[]:(giftResult.data||[]);
 
-  if(!data.length){
-    container.innerHTML='<div class="empty">Aucune transaction pour le moment.</div>';
-    return;
-  }
+  if(depositResult.error)console.warn("Lecture des dépôts :",depositResult.error.message);
+  if(withdrawalResult.error)console.warn("Lecture des retraits :",withdrawalResult.error.message);
+  if(giftResult.error)console.warn("Lecture des codes cadeaux :",giftResult.error.message);
 
-  container.innerHTML=data.map(t=>{
-    const type=String(t.transaction_type||"").toLowerCase();
-    let label=transactionLabel(type);
+  const usedGiftClaims=new Set();
 
-    if(type==="bonus"){
-      const amount=Number(t.amount||0);
-      const time=new Date(t.created_at||0).getTime();
+  /* Première étape : créer les opérations provenant des transactions du portefeuille. */
+  const events=transactions.map(transaction=>{
+    const match=findGiftClaimForTransaction(transaction,giftClaims,usedGiftClaims);
+    const category=match.claim
+      ?{
+          key:"gift",
+          label:"Code cadeau",
+          icon:"fa-ticket",
+          iconClass:"gift",
+          direction:"income"
+        }
+      :getHistoryCategory(transaction,giftClaims);
 
-      const match=gifts.some(g=>{
-        const giftAmount=Number(g.amount||0);
-        const giftDate=new Date(g.claimed_at||g.created_at||0).getTime();
-        return giftAmount===amount && giftDate && Math.abs(time-giftDate)<15*60*1000;
-      });
+    let description=transaction.description||"";
 
-      label=match?"Code cadeau":"Bonus";
+    /* Enrichir les retraits avec les informations de la demande liée. */
+    if(transaction.withdrawal_id){
+      const withdrawal=withdrawals.find(w=>w.id===transaction.withdrawal_id);
+
+      if(withdrawal){
+        const detail=[
+          withdrawal.payment_method||"",
+          withdrawal.phone_number||"",
+          withdrawal.payout_amount_fc!==undefined
+            ?"Montant net : "+formatMoney(withdrawal.payout_amount_fc)+" FC"
+            :""
+        ].filter(Boolean).join(" · ");
+
+        if(detail)description=description?description+" — "+detail:detail;
+      }
     }
 
-    return `
-      <div class="history-item">
-        <div>
-          <strong>${safe(label)}</strong>
-          <div class="muted">${t.created_at?kinshasaDateTime(t.created_at):""}</div>
-          <small>${safe(statusLabel(t.status))}</small>
-        </div>
-        <strong>CDF ${formatMoney(t.amount)}</strong>
-      </div>`;
-  }).join("");
+    /* Enrichir les dépôts avec leur opérateur si la demande est liée. */
+    if(transaction.deposit_id){
+      const deposit=deposits.find(d=>d.id===transaction.deposit_id);
+
+      if(deposit){
+        const detail=[
+          deposit.payment_method||"",
+          deposit.transaction_reference?"Référence : "+deposit.transaction_reference:""
+        ].filter(Boolean).join(" · ");
+
+        if(detail)description=description?description+" — "+detail:detail;
+      }
+    }
+
+    return {
+      id:transaction.id,
+      source:"wallet_transaction",
+      transaction_type:transaction.transaction_type,
+      amount:Number(transaction.amount||0),
+      status:transaction.status,
+      created_at:transaction.created_at,
+      description,
+      deposit_id:transaction.deposit_id||null,
+      withdrawal_id:transaction.withdrawal_id||null,
+      category
+    };
+  });
+
+  /*
+    Deuxième étape : afficher aussi les demandes de dépôt qui ne possèdent
+    pas encore de transaction liée. Cela permet de voir les demandes en attente.
+  */
+  deposits.forEach(deposit=>{
+    const alreadyDisplayed=events.some(event=>{
+      if(event.deposit_id&&event.deposit_id===deposit.id)return true;
+
+      return event.category.key==="deposit"&&
+        historyAmountsMatch(event.amount,deposit.amount_fc)&&
+        historyDatesMatch(event.created_at,deposit.created_at,180000);
+    });
+
+    if(alreadyDisplayed)return;
+
+    const description=[
+      deposit.payment_method||"Dépôt Mobile Money",
+      deposit.transaction_reference?"Référence : "+deposit.transaction_reference:""
+    ].filter(Boolean).join(" · ");
+
+    events.push({
+      id:"deposit-"+deposit.id,
+      source:"deposit",
+      transaction_type:"deposit",
+      amount:Number(deposit.amount_fc||0),
+      status:deposit.status,
+      created_at:deposit.created_at,
+      description:description||"Demande de dépôt",
+      category:{
+        key:"deposit",
+        label:"Dépôt",
+        icon:"fa-arrow-down-to-line",
+        iconClass:"deposit",
+        direction:"income"
+      }
+    });
+  });
+
+  /*
+    Troisième étape : afficher aussi les demandes de retrait sans transaction liée.
+    Les demandes en attente et les demandes rejetées restent visibles.
+  */
+  withdrawals.forEach(withdrawal=>{
+    const alreadyDisplayed=events.some(event=>{
+      if(event.withdrawal_id&&event.withdrawal_id===withdrawal.id)return true;
+
+      return event.category.key==="withdrawal"&&
+        historyAmountsMatch(event.amount,withdrawal.amount_fc)&&
+        historyDatesMatch(event.created_at,withdrawal.created_at,180000);
+    });
+
+    if(alreadyDisplayed)return;
+
+    const description=[
+      withdrawal.payment_method||"Retrait",
+      withdrawal.phone_number||"",
+      withdrawal.payout_amount_fc!==undefined
+        ?"Montant net : "+formatMoney(withdrawal.payout_amount_fc)+" FC"
+        :""
+    ].filter(Boolean).join(" · ");
+
+    events.push({
+      id:"withdrawal-"+withdrawal.id,
+      source:"withdrawal",
+      transaction_type:"withdrawal",
+      amount:Number(withdrawal.amount_fc||0),
+      status:withdrawal.status,
+      created_at:withdrawal.created_at,
+      description:description||"Demande de retrait",
+      category:{
+        key:"withdrawal",
+        label:"Retrait",
+        icon:"fa-arrow-up-from-line",
+        iconClass:"withdrawal",
+        direction:"expense"
+      }
+    });
+  });
+
+  /*
+    Quatrième étape : lorsqu'un code cadeau est réclamé, mais qu'aucune
+    transaction bonus correspondante n'est retrouvée, afficher la réclamation.
+  */
+  giftClaims.forEach((claim,index)=>{
+    if(usedGiftClaims.has(index))return;
+
+    const claimAmount=Number(claim.amount??claim.amount_fc??0);
+    const claimDate=claim.claimed_at||claim.created_at;
+
+    const alreadyDisplayed=events.some(event=>
+      event.category.key==="gift"&&
+      historyAmountsMatch(event.amount,claimAmount)&&
+      historyDatesMatch(event.created_at,claimDate,120000)
+    );
+
+    if(alreadyDisplayed)return;
+
+    events.push({
+      id:"gift-claim-"+(claim.id||index),
+      source:"gift_claim",
+      transaction_type:"bonus",
+      amount:claimAmount,
+      status:"completed",
+      created_at:claimDate,
+      description:"Réclamation d'un code cadeau",
+      category:{
+        key:"gift",
+        label:"Code cadeau",
+        icon:"fa-ticket",
+        iconClass:"gift",
+        direction:"income"
+      }
+    });
+  });
+
+  /* Trier toutes les opérations de la plus récente à la plus ancienne. */
+  events.sort((a,b)=>{
+    return new Date(b.created_at||0).getTime()-
+           new Date(a.created_at||0).getTime();
+  });
+
+  historyEvents=events;
+
+  updateHistoryFilterCounts();
+  renderHistoryEvents();
 }
 
 /* =====================================================
@@ -2709,22 +3197,6 @@ async function adminReviewDeposit(depositId,approve){
 
   if(!confirm(question))return;
 
-  /*
-    IMPORTANT POUR LE CRÉDIT AUTOMATIQUE :
-
-    Cette fonction appelle le RPC sécurisé review_deposit.
-    C'est cette fonction SQL côté Supabase qui doit :
-    1. vérifier que l'appelant est administrateur ;
-    2. verrouiller le dépôt et vérifier qu'il est encore en attente ;
-    3. si p_approve = true, passer le dépôt à approved ;
-    4. ajouter amount_fc au wallets.balance du propriétaire du dépôt ;
-    5. empêcher tout deuxième crédit du même dépôt ;
-    6. si p_approve = false, passer le dépôt à rejected sans créditer le portefeuille.
-
-    Le crédit doit se faire côté SQL, dans la même transaction que la validation.
-    Ne pas ajouter le solde directement depuis le navigateur.
-  */
-
   const {data,error}=await db.rpc("review_deposit",{
     p_deposit_id:depositId,
     p_approve:approve,
@@ -2746,7 +3218,6 @@ async function adminReviewDeposit(depositId,approve){
   await loadAdminOverview();
   await loadAdminMembers();
 
-  /* Actualise aussi le compte si le dépôt appartient à l'administrateur connecté. */
   if(currentUser)await loadMyData();
 }
 
@@ -2834,7 +3305,7 @@ async function adminReviewWithdrawal(withdrawalId,approve){
   if(approve){
     const confirmed=confirm(
       "IMPORTANT : avez-vous déjà envoyé le montant net au membre par Mobile Money ?\n\n"+
-      "Le serveur va marquer le retrait comme payé et débiter son portefeuille."
+      "Le serveur va marquer le retrait comme payé."
     );
 
     if(!confirmed)return;
@@ -3112,6 +3583,7 @@ async function init(){
       currentProfile=null;
       currentWallet=null;
       cachedTeamMembers=[];
+      historyEvents=[];
 
       if(walletRealtimeChannel){
         await db.removeChannel(walletRealtimeChannel);
