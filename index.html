@@ -213,6 +213,13 @@ label{font-size:14px;font-weight:bold}
 .small-help{font-size:11px;color:#777;line-height:1.5}
 .vip-edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 
+/* CODES CADEAUX */
+.gift-box{background:linear-gradient(135deg,#fff9e9,#fff);border:1px solid #f1d98c;border-radius:13px;padding:16px;margin:12px 0}
+.gift-box h3{color:#805d00;margin:0 0 10px}
+.gift-info{background:#fff5d5;color:#705000;border-radius:9px;padding:12px;font-size:12px;line-height:1.5;margin:12px 0}
+.gift-result{border:1px dashed #c79a22;background:#fff9e9;padding:14px;border-radius:10px;margin-top:12px}
+.gift-code-value{font-size:22px;font-weight:900;letter-spacing:2px;color:#6c4d00;overflow-wrap:anywhere;margin:8px 0}
+
 /* MODALES ET NOTIFICATIONS */
 .modal{display:none;position:fixed;inset:0;background:#0009;z-index:500;padding:18px;overflow-y:auto}
 .modal.show{display:flex;align-items:center;justify-content:center}
@@ -495,7 +502,7 @@ label{font-size:14px;font-weight:bold}
     </div>
     <div class="service-row" onclick="showGiftCode()">
       <div class="service-icon" style="background:#087fe5"><i class="fa-solid fa-gift"></i></div>
-      <strong>Utiliser un code cadeau</strong><span class="arrow">›</span>
+      <strong>Bonus cadeau</strong><span class="arrow">›</span>
     </div>
 
     <div class="service-row hidden" id="adminServiceRow" onclick="openPage('adminPage')">
@@ -577,7 +584,7 @@ label{font-size:14px;font-weight:bold}
   <div class="admin-hero">
     <h2>SUPER ADMINISTRATEUR</h2>
     <div id="adminIdentity">Compte administrateur</div>
-    <p>Gestion de NOREVA LIFE. Les opérations sensibles sont réservées à votre compte super_admin.</p>
+    <p>Gestion de NOREVA LIFE. Les opérations sensibles sont réservées à votre compte administrateur.</p>
   </div>
 
   <div class="admin-grid">
@@ -694,7 +701,42 @@ label{font-size:14px;font-weight:bold}
 
   <div id="admin-other" class="admin-section">
     <div class="admin-panel">
-      <h3>Autres fonctions administratives</h3>
+      <h3>Bonus cadeaux</h3>
+
+      <div class="gift-box">
+        <h3><i class="fa-solid fa-gift"></i> Créer un code cadeau</h3>
+        <p class="small-help">Créez un code, définissez le montant offert et le nombre maximal de bénéficiaires. Vous pourrez ensuite partager manuellement le code dans votre groupe WhatsApp ou Telegram.</p>
+
+        <form id="adminGiftForm">
+          <label>Code cadeau</label>
+          <input id="adminGiftCode" type="text" maxlength="40" placeholder="Exemple : NOREVA2026" required>
+
+          <div class="admin-form-grid">
+            <div>
+              <label>Montant offert (FC)</label>
+              <input id="adminGiftAmount" type="number" min="1" step="1" placeholder="Exemple : 5000" required>
+            </div>
+            <div>
+              <label>Nombre de bénéficiaires</label>
+              <input id="adminGiftMaxUses" type="number" min="1" step="1" placeholder="Exemple : 100" required>
+            </div>
+          </div>
+
+          <label>Date d'expiration (facultatif)</label>
+          <input id="adminGiftExpiry" type="datetime-local">
+
+          <button class="gold-btn primary-full" id="adminGiftSubmit">
+            <i class="fa-solid fa-plus-circle"></i> Créer le code cadeau
+          </button>
+        </form>
+
+        <div id="adminGiftCreated" class="hidden"></div>
+
+        <div class="gift-info">
+          <strong>Fonctionnement :</strong><br>
+          Chaque membre peut utiliser un même code une seule fois. Le montant est crédité automatiquement dans son portefeuille après validation. Le nombre maximum de bénéficiaires est contrôlé par Supabase.
+        </div>
+      </div>
 
       <div class="admin-card">
         <strong>Réinitialiser le mot de passe d'un membre</strong>
@@ -706,12 +748,6 @@ label{font-size:14px;font-weight:bold}
         <strong>Modifier le code de parrainage d'un membre</strong>
         <p class="admin-meta">Une fonction SQL sécurisée dédiée doit être créée pour cette opération.</p>
         <span class="badge gold">Fonction SQL à créer</span>
-      </div>
-
-      <div class="admin-card">
-        <strong>Bonus cadeaux et salaires</strong>
-        <p class="admin-meta">Votre schéma actuel ne contient pas encore de tables de codes cadeaux ou de paiements de salaires. Ces modules nécessitent leurs propres tables et fonctions sécurisées.</p>
-        <span class="badge gold">Base de données à compléter</span>
       </div>
     </div>
   </div>
@@ -1440,7 +1476,6 @@ document.getElementById("withdrawForm").addEventListener("submit",async e=>{
   const phone=document.getElementById("withdrawPhone").value.trim();
   const name=document.getElementById("withdrawName").value.trim();
 
-  /* Le serveur actuel impose minimum 5000 et frais de 20 %. */
   if(amount<5000)return toast("Le minimum de retrait est de 5 000 CDF.");
 
   const fee=amount*.20;
@@ -1499,7 +1534,7 @@ async function loadHistory(){
 }
 
 /* =====================================================
-   MOT DE PASSE PERSONNEL ET CODE CADEAU
+   MOT DE PASSE ET CODES CADEAUX
 ===================================================== */
 
 async function showPasswordChange(){
@@ -1515,9 +1550,151 @@ async function showPasswordChange(){
   toast("Mot de passe modifié.");
 }
 
+/* OUVRIR LE FORMULAIRE POUR LES MEMBRES */
+
 function showGiftCode(){
-  toast("La gestion des codes cadeaux doit être configurée dans la base de données.");
+  if(!currentUser)return toast("Connectez-vous pour utiliser un code cadeau.");
+
+  document.getElementById("modalTitle").innerHTML='<i class="fa-solid fa-gift" style="color:#d29b00"></i> Bonus cadeau';
+
+  document.getElementById("modalContent").innerHTML=`
+    <div class="gift-box">
+      <h3>Recevoir un bonus</h3>
+      <p class="small-help">Saisissez le code cadeau communiqué par l'administration. Chaque code peut être utilisé une seule fois par membre.</p>
+
+      <form id="giftRedeemForm" onsubmit="redeemGiftCode(event)">
+        <label>Votre code cadeau</label>
+        <input id="giftRedeemInput" type="text" maxlength="40" placeholder="Entrez votre code ici" autocomplete="off" required>
+        <button class="gold-btn primary-full" id="giftRedeemButton">
+          <i class="fa-solid fa-gift"></i> Réclamer mon bonus
+        </button>
+      </form>
+
+      <div class="gift-info">
+        Le crédit est ajouté automatiquement à votre portefeuille après validation du code.
+      </div>
+    </div>
+  `;
+
+  document.getElementById("detailsModal").classList.add("show");
 }
+
+/* RÉCLAMER UN CODE CADEAU */
+
+async function redeemGiftCode(event){
+  event.preventDefault();
+
+  if(!currentUser)return toast("Connectez-vous pour utiliser ce code.");
+
+  const input=document.getElementById("giftRedeemInput");
+  const button=document.getElementById("giftRedeemButton");
+  const code=input.value.trim().toUpperCase();
+
+  if(!code)return toast("Entrez un code cadeau valide.");
+
+  button.disabled=true;
+  button.textContent="Vérification en cours...";
+
+  const {data,error}=await db.rpc("claim_gift_code",{
+    p_code:code
+  });
+
+  button.disabled=false;
+  button.innerHTML='<i class="fa-solid fa-gift"></i> Réclamer mon bonus';
+
+  if(error){
+    const message=String(error.message||"Erreur lors de la réclamation.");
+    toast(message);
+    return;
+  }
+
+  const amount=Number(data||0);
+
+  document.getElementById("modalContent").innerHTML=`
+    <div style="text-align:center;padding:15px 5px">
+      <div style="font-size:55px;color:#d6a000"><i class="fa-solid fa-circle-check"></i></div>
+      <h3 style="color:#236b35">Bonus reçu avec succès !</h3>
+      <p>Votre portefeuille a été crédité de :</p>
+      <div style="font-size:28px;font-weight:900;color:#8b6500;margin:15px 0">
+        ${formatMoney(amount)} FC
+      </div>
+      <p class="small-help">Le code ${safe(code)} a été utilisé sur votre compte.</p>
+      <button class="gold-btn primary-full" onclick="closeModal()">Terminer</button>
+    </div>
+  `;
+
+  await loadMyData();
+  await loadPersonalTotals();
+  await loadHistory();
+  toast("Bonus de "+formatMoney(amount)+" FC ajouté à votre portefeuille.");
+}
+
+/* CRÉER UN CODE CADEAU — ADMINISTRATION */
+
+document.getElementById("adminGiftForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+
+  if(!isAdmin())return toast("Accès réservé au super administrateur.");
+
+  const button=document.getElementById("adminGiftSubmit");
+  const code=document.getElementById("adminGiftCode").value.trim().toUpperCase();
+  const amount=Number(document.getElementById("adminGiftAmount").value);
+  const maxUses=Number(document.getElementById("adminGiftMaxUses").value);
+  const expiryValue=document.getElementById("adminGiftExpiry").value;
+
+  if(!code||code.length<3)return toast("Le code doit contenir au moins 3 caractères.");
+  if(!Number.isFinite(amount)||amount<=0)return toast("Le montant du bonus est invalide.");
+  if(!Number.isInteger(maxUses)||maxUses<1)return toast("Le nombre de bénéficiaires est invalide.");
+
+  let expiresAt=null;
+
+  if(expiryValue){
+    const expiryDate=new Date(expiryValue);
+    if(Number.isNaN(expiryDate.getTime()))return toast("Date d'expiration invalide.");
+    if(expiryDate<=new Date())return toast("La date d'expiration doit être dans le futur.");
+    expiresAt=expiryDate.toISOString();
+  }
+
+  button.disabled=true;
+  button.textContent="Création en cours...";
+
+  const {data,error}=await db.rpc("admin_create_gift_code",{
+    p_code:code,
+    p_amount:amount,
+    p_max_uses:maxUses,
+    p_expires_at:expiresAt
+  });
+
+  button.disabled=false;
+  button.innerHTML='<i class="fa-solid fa-plus-circle"></i> Créer le code cadeau';
+
+  if(error){
+    console.error("Création du code cadeau :",error);
+    return toast(error.message);
+  }
+
+  document.getElementById("adminGiftForm").reset();
+
+  const result=document.getElementById("adminGiftCreated");
+  result.classList.remove("hidden");
+  result.innerHTML=`
+    <div class="gift-result">
+      <strong style="color:#236b35"><i class="fa-solid fa-circle-check"></i> Code cadeau créé avec succès</strong>
+      <div class="gift-code-value">${safe(code)}</div>
+      <div class="admin-meta">
+        Montant : <strong>${formatMoney(amount)} FC</strong><br>
+        Maximum de bénéficiaires : <strong>${formatMoney(maxUses)}</strong><br>
+        Expiration : <strong>${expiresAt?new Date(expiresAt).toLocaleString("fr-FR"):"Aucune"}</strong>
+      </div>
+      <button type="button" class="gold-btn primary-full" style="margin-top:12px" onclick="copyText('${safe(code)}')">
+        <i class="fa-regular fa-copy"></i> Copier le code
+      </button>
+      <p class="small-help">Vous pouvez maintenant publier manuellement ce code dans votre groupe WhatsApp ou Telegram.</p>
+    </div>
+  `;
+
+  toast("Code cadeau créé : "+code);
+});
 
 /* =====================================================
    ADMINISTRATION : NAVIGATION
