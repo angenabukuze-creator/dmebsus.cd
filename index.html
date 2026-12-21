@@ -2744,6 +2744,7 @@ function renderAdminMembers(list){
         </div>
         <div class="admin-actions">
           <button class="admin-blue" onclick="showAdminMember('${safe(m.id)}')">Voir détails</button>
+          <button class="admin-gray" onclick="adminAdjustMemberBalance('${safe(m.id)}')">Ajuster solde</button>
           <button class="${m.is_blocked?'admin-green':'admin-red'}" onclick="adminToggleBlock('${safe(m.id)}',${!m.is_blocked})">
             ${m.is_blocked?"Débloquer":"Bloquer"}
           </button>
@@ -2768,7 +2769,7 @@ function filterAdminMembers(){
 async function adminToggleBlock(userId,blocked){
   if(!isAdmin())return toast("Accès refusé.");
   if(!confirm(blocked?"Bloquer ce membre ?":"Débloquer ce membre ?"))return;
-  const {data,error}=await db.rpc("admin_set_member_blocked",{
+  const {data,error}=await db.rpc("noreva_admin_block_member",{
     p_user_id:userId,
     p_blocked:blocked
   });
@@ -2780,12 +2781,29 @@ async function adminToggleBlock(userId,blocked){
 async function adminTogglePromoter(userId,enabled){
   if(!isAdmin())return toast("Accès refusé.");
   if(!confirm(enabled?"Désigner ce membre comme promoteur ?":"Désactiver le statut de promoteur ?"))return;
-  const {data,error}=await db.rpc("admin_set_promoter",{
+  const {data,error}=await db.rpc("noreva_admin_set_promoter",{
     p_user_id:userId,
-    p_enabled:enabled
+    p_is_promoter:enabled
   });
   if(error)return toast(error.message);
   toast(data||"Opération effectuée.");
+  await loadAdminMembers();
+}
+
+async function adminAdjustMemberBalance(userId){
+  if(!isAdmin())return toast("Accès refusé.");
+  const raw=prompt("Montant en CDF (positif pour ajouter, négatif pour retirer) :");
+  if(raw===null)return;
+  const amount=Number(raw);
+  if(!raw.trim()||!Number.isFinite(amount)||amount===0)return toast("Montant invalide.");
+  const reason=prompt("Motif de l’ajustement :");
+  if(!reason||!reason.trim())return toast("Motif obligatoire.");
+  if(!confirm("Confirmer l’ajustement de "+amount+" CDF ?"))return;
+  const {data,error}=await db.rpc("noreva_admin_adjust_balance",{
+    p_user_id:userId,p_amount:amount,p_reason:reason.trim()
+  });
+  if(error)return toast(error.message);
+  toast("Nouveau solde : CDF "+formatMoney(data));
   await loadAdminMembers();
 }
 
