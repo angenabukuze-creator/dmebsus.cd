@@ -2513,55 +2513,42 @@ document.getElementById("adminGiftForm").addEventListener("submit",async event=>
 async function loadAdminGiftCodes(){
   if(!isAdmin())return;
   const container=document.getElementById("adminGiftCodesList");
-  container.innerHTML='<div class="admin-empty">Chargement des codes cadeaux...</div>';
-  const {data,error}=await db
-    .from("gift_codes")
-    .select("*")
-    .order("created_at",{ascending:false});
-  if(error){
-    container.innerHTML='<div class="admin-empty">Impossible de charger les codes : '+safe(error.message)+'</div>';
-    return;
-  }
-  const codes=data||[];
-  if(!codes.length){
-    container.innerHTML='<div class="admin-empty">Aucun code cadeau créé.</div>';
-    return;
-  }
-  let html="";
-  for(const code of codes){
-    const {error:claimsError}=await db
-      .from("gift_code_claims")
-      .select("*")
-      .eq("gift_code_id",code.id);
-    const claimed=Number(code.used_count||0);
+  container.innerHTML='<div class="admin-empty">Chargement des statistiques...</div>';
+  const {data:codes,error}=await db.from("gift_codes").select("*").order("created_at",{ascending:false});
+  if(error){container.innerHTML='<div class="admin-empty">Erreur : '+safe(error.message)+'</div>';return;}
+  if(!codes?.length){container.innerHTML='<div class="admin-empty">Aucun code cadeau créé.</div>';return;}
+  // Comptage exact par code : ne pas confondre le compteur stocké et les réclamations.
+  const stats=await Promise.all(codes.map(async code=>{
+    const r=await db.from("gift_code_claims").select("amount",{count:"exact",head:true}).eq("gift_code_id",code.id);
+    return {code,count:r.error?null:r.count,error:r.error};
+  }));
+  const known=stats.every(x=>x.count!==null);
+  const total=known?stats.reduce((n,x)=>n+x.count,0):null;
+  let html=`<div class="admin-card"><strong>Statistiques des codes cadeaux</strong><div class="admin-meta">Codes créés : ${codes.length}<br>Réclamations : ${total===null?"Indisponible":formatMoney(total)}</div></div>`;
+  for(const {code,count,error} of stats){
     const maximum=Number(code.max_uses||0);
-    const remaining=Math.max(0,maximum-claimed);
+    const remaining=count===null?null:Math.max(0,maximum-count);
     const expired=code.expires_at&&new Date(code.expires_at)<=new Date();
     let status="Actif",badge="green";
     if(!code.is_active){status="Désactivé";badge="red";}
     else if(expired){status="Expiré";badge="red";}
     else if(remaining===0){status="Épuisé";badge="gold";}
-    html+=`
-      <div class="admin-card">
-        <div class="admin-card-head">
-          <strong>${safe(code.code)}</strong>
-          <span class="badge ${badge}">${status}</span>
-        </div>
-        <div class="admin-meta">
-          Montant par bénéficiaire : <b>${formatMoney(code.amount)} FC</b><br>
-          Bénéficiaires maximum : <b>${formatMoney(maximum)}</b><br>
-          Déjà réclamé : <b>${formatMoney(claimed)}</b><br>
-          Places restantes : <b>${formatMoney(remaining)}</b><br>
-          Expiration : <b>${code.expires_at?kinshasaDateTime(code.expires_at):"Aucune expiration"}</b><br>
-          Création : ${code.created_at?kinshasaDateTime(code.created_at):"—"}
-          ${claimsError?'<br><span style="color:#a33">Liste des réclamations indisponible.</span>':""}
-        </div>
-        <div class="admin-actions">
-          <button class="admin-blue" onclick="showGiftClaims('${safe(code.id)}','${safe(code.code)}')">Voir les bénéficiaires (${claimed})</button>
-        </div>
-      </div>`;
+    html+=`<div class="admin-card"><div class="admin-card-head"><strong>${safe(code.code)}</strong><span class="badge ${badge}">${status}</span></div>
+      <div class="admin-meta">Montant par bénéficiaire : <b>${formatMoney(code.amount)} FC</b><br>
+      Bénéficiaires maximum : <b>${formatMoney(maximum)}</b><br>
+      Réclamations : <b>${count===null?"Indisponible":formatMoney(count)}</b><br>
+      Places restantes : <b>${remaining===null?"Indisponible":formatMoney(remaining)}</b><br>
+      Total réclamé : <b>${count===null?"Indisponible":formatMoney(count*Number(code.amount))+' FC'}</b><br>
+      Expiration : ${code.expires_at?kinshasaDateTime(code.expires_at):"Aucune expiration"}<br>
+      Création : ${code.created_at?kinshasaDateTime(code.created_at):"—"}
+      ${error?'<br>Erreur de lecture des réclamations : '+safe(error.message):""}</div>
+      <div class="admin-actions"><button class="admin-blue" data-gift-id="${safe(code.id)}">Voir les bénéficiaires</button></div></div>`;
   }
   container.innerHTML=html;
+  container.querySelectorAll("[data-gift-id]").forEach(btn=>btn.addEventListener("click",()=>{
+    const code=codes.find(c=>String(c.id)===btn.dataset.giftId);
+    if(code)showGiftClaims(code.id,code.code);
+  }));
 }
 
 async function showGiftClaims(giftId,code){
@@ -3166,11 +3153,6 @@ async function saveAdminSettings(){
   if(newSettings.withdrawal.fee_percent<0||newSettings.withdrawal.fee_percent>100){
     return toast("Pourcentage de frais invalide.");
   }
-  if(!newSettings.payments.airtel.number||!newSettings.payments.airtel.holder||
-     !newSettings.payments.orange.number||!newSettings.payments.orange.holder||
-     !newSettings.payments.mpesa.number||!newSettings.payments.mpesa.holder){
-    return toast("Complétez le numéro et le nom du bénéficiaire pour chaque opérateur.");
-  }
   const entries=[
     ["platform",newSettings.platform],
     ["announcement",newSettings.announcement],
@@ -3178,7 +3160,9 @@ async function saveAdminSettings(){
     ["assistance",newSettings.assistance],
     ["withdrawal",newSettings.withdrawal]
   ];
-  for(const [key,value] of entries){
+  const changed=entries.filter(([key,value])=>JSON.stringify(value)!==JSON.stringify(platformSettings[key]));
+  if(!changed.length)return toast("Aucune modification à enregistrer.");
+  for(const [key,value] of changed){
     const {error}=await db.rpc("admin_update_setting",{
       p_key:key,
       p_value:value
@@ -3188,10 +3172,13 @@ async function saveAdminSettings(){
       return;
     }
   }
-  platformSettings=newSettings;
+  await loadPlatformSettings();
   applyPlatformSettings();
   toast("Paramètres enregistrés et publiés pour les membres.");
 }
+
+// Actualisation périodique des paramètres partagés (sans rechargement).
+setInterval(()=>{if(!document.hidden)loadPlatformSettings().catch(()=>{});},60000);
 
 /* DÉMARRAGE */
 async function init(){
