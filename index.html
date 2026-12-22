@@ -2517,14 +2517,15 @@ async function loadAdminGiftCodes(){
   const {data:codes,error}=await db.from("gift_codes").select("*").order("created_at",{ascending:false});
   if(error){container.innerHTML='<div class="admin-empty">Erreur : '+safe(error.message)+'</div>';return;}
   if(!codes?.length){container.innerHTML='<div class="admin-empty">Aucun code cadeau créé.</div>';return;}
-  // Comptage exact par code : ne pas confondre le compteur stocké et les réclamations.
+  // Résumé fourni par la fonction administrateur Supabase.
+  const summary=await db.rpc("noreva_admin_gift_stats");
+  const row=Array.isArray(summary.data)?summary.data[0]:summary.data;
+  // Les détails restent calculés par code ; signaler les erreurs de lecture.
   const stats=await Promise.all(codes.map(async code=>{
     const r=await db.from("gift_code_claims").select("amount",{count:"exact",head:true}).eq("gift_code_id",code.id);
     return {code,count:r.error?null:r.count,error:r.error};
   }));
-  const known=stats.every(x=>x.count!==null);
-  const total=known?stats.reduce((n,x)=>n+x.count,0):null;
-  let html=`<div class="admin-card"><strong>Statistiques des codes cadeaux</strong><div class="admin-meta">Codes créés : ${codes.length}<br>Réclamations : ${total===null?"Indisponible":formatMoney(total)}</div></div>`;
+  let html=`<div class="admin-card"><strong>Statistiques des codes cadeaux</strong><div class="admin-meta">Codes créés : ${codes.length}<br>Réclamations : ${summary.error||!row?"Indisponible":formatMoney(row.total_claims)}<br>Total distribué : ${summary.error||!row?"Indisponible":formatMoney(row.total_amount)+" FC"}${summary.error?'<br>Erreur : '+safe(summary.error.message):""}</div></div>`;
   for(const {code,count,error} of stats){
     const maximum=Number(code.max_uses||0);
     const remaining=count===null?null:Math.max(0,maximum-count);
