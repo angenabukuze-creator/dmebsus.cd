@@ -716,10 +716,6 @@ label{font-size:12px}
       <div class="service-icon" style="background:#087fe5"><i class="fa-solid fa-mobile-screen-button"></i></div>
       <strong>Télécharger l’application</strong><span class="arrow">›</span>
     </div>
-    <div class="service-row" onclick="showInfo('Lier une carte bancaire','Cette fonction doit être configurée avec un prestataire de paiement compatible.')">
-      <div class="service-icon" style="background:#333"><i class="fa-solid fa-credit-card"></i></div>
-      <strong>Lier une carte bancaire</strong><span class="arrow">›</span>
-    </div>
     <div class="service-row" onclick="showPasswordChange()">
       <div class="service-icon" style="background:#dedee3;color:#222"><i class="fa-solid fa-key"></i></div>
       <strong>Modifier le mot de passe</strong><span class="arrow">›</span>
@@ -2670,13 +2666,17 @@ async function loadAdminMembers(){
       db.from("aigolci_wallets").select("user_id,balance_cdf").in("user_id",ids),
       db.from("vip_activations").select("user_id,vip_code,status").in("user_id",ids)
     ]);
-    if(!w.error)wallets=w.data||[];
+    if(w.error){
+      container.innerHTML='<div class="admin-empty">Impossible de lire les soldes : '+safe(w.error.message)+'</div>';
+      return;
+    }
+    wallets=w.data||[];
     if(!a.error)activations=a.data||[];
   }
   adminMembersCache=profiles.map(p=>{
     const wallet=wallets.find(w=>w.user_id===p.id);
     const vip=activations.filter(a=>a.user_id===p.id&&String(a.status).toLowerCase()==="active");
-    return {...p,balance:Number(wallet?.balance_cdf||0),activeVIP:vip.map(v=>v.vip_code)};
+    return {...p,balance:wallet ? Number(wallet.balance_cdf) : null,activeVIP:vip.map(v=>v.vip_code)};
   });
   renderAdminMembers(adminMembersCache);
 }
@@ -2703,7 +2703,7 @@ function renderAdminMembers(list){
         </div>
         <div class="admin-meta">
           Téléphone : ${safe(m.phone||"Non renseigné")}<br>
-          Solde : <b>CDF ${formatMoney(m.balance)}</b><br>
+          Solde : <b>${m.balance === null ? "Portefeuille introuvable" : "CDF "+formatMoney(m.balance)}</b><br>
           VIP actif : ${safe(vip)}<br>
           Parrain : ${safe(m.referred_by||"Aucun")}<br>
           Code : ${safe(m.referral_code||"Non défini")}<br>
@@ -2792,7 +2792,7 @@ async function showAdminMember(userId){
     return;
   }
   const [walletResult,vipResult,refResult]=await Promise.all([
-    db.from("wallets").select("*").eq("user_id",userId).maybeSingle(),
+    db.from("aigolci_wallets").select("user_id,balance_cdf").eq("user_id",userId).maybeSingle(),
     db.from("vip_activations")
       .select("*")
       .eq("user_id",userId)
@@ -2809,9 +2809,9 @@ async function showAdminMember(userId){
     <div class="member-detail-line"><strong>Téléphone :</strong> ${safe(p.phone)}</div>
     <div class="member-detail-line"><strong>ID :</strong> ${safe(p.id)}</div>
     <div class="member-detail-line"><strong>Rôle :</strong> ${safe(p.role)}</div>
-    <div class="member-detail-line"><strong>Solde :</strong> CDF ${formatMoney(wallet.balance)}</div>
-    <div class="member-detail-line"><strong>Total dépôts :</strong> CDF ${formatMoney(wallet.total_deposits)}</div>
-    <div class="member-detail-line"><strong>Total retraits :</strong> CDF ${formatMoney(wallet.total_withdrawals)}</div>
+    <div class="member-detail-line"><strong>Solde :</strong> ${walletResult.error ? "Erreur de lecture : "+safe(walletResult.error.message) : wallet.balance_cdf == null ? "Portefeuille introuvable" : "CDF "+formatMoney(wallet.balance_cdf)}</div>
+    <div class="member-detail-line"><strong>Total dépôts :</strong> —</div>
+    <div class="member-detail-line"><strong>Total retraits :</strong> —</div>
     <div class="member-detail-line"><strong>Code parrain :</strong> ${safe(p.referral_code)}</div>
     <div class="member-detail-line"><strong>Parrain :</strong> ${safe(ref?.full_name||"Aucun")}</div>
     <div class="member-detail-line"><strong>Téléphone parrain :</strong> ${safe(ref?.phone||"—")}</div>
