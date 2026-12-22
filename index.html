@@ -2473,7 +2473,7 @@ document.getElementById("adminGiftForm").addEventListener("submit",async event=>
   }
   button.disabled=true;
   button.textContent="Création en cours...";
-  const {data,error}=await db.rpc("aigolci_admin_create_gift_code",{
+  const {data,error}=await db.rpc("admin_create_gift_code",{
     p_code:code,
     p_amount:amount,
     p_max_uses:maxUses,
@@ -2509,20 +2509,53 @@ document.getElementById("adminGiftForm").addEventListener("submit",async event=>
 async function loadAdminGiftCodes(){
   if(!isAdmin())return;
   const container=document.getElementById("adminGiftCodesList");
-  container.innerHTML='<div class="admin-empty">Chargement des statistiques...</div>';
-  const {data,error}=await db.rpc("aigolci_admin_gift_statistics");
-  if(error){container.innerHTML='<div class="admin-empty">Erreur : '+safe(error.message)+'</div>';return;}
+  container.innerHTML='<div class="admin-empty">Chargement des codes cadeaux...</div>';
+  const {data,error}=await db
+    .from("gift_codes")
+    .select("*")
+    .order("created_at",{ascending:false});
+  if(error){
+    container.innerHTML='<div class="admin-empty">Impossible de charger les codes : '+safe(error.message)+'</div>';
+    return;
+  }
   const codes=data||[];
-  if(!codes.length){container.innerHTML='<div class="admin-empty">Aucun code cadeau créé.</div>';return;}
-  const total=codes.reduce((n,c)=>n+Number(c.utilisations||0),0);
-  const amount=codes.reduce((n,c)=>n+Number(c.utilisations||0)*Number(c.montant_fc||0),0);
-  let html=`<div class="admin-card"><strong>Statistiques des codes cadeaux</strong><div class="admin-meta">Codes créés : ${codes.length}<br>Réclamations : ${formatMoney(total)}<br>Total distribué : ${formatMoney(amount)} FC</div></div>`;
-  for(const c of codes){
-    const used=Number(c.utilisations||0), max=Number(c.limite_utilisations||0);
-    const expired=c.expiration&&new Date(c.expiration)<=new Date();
-    const status=!c.actif?"Désactivé":expired?"Expiré":used>=max?"Épuisé":"Actif";
-    const badge=status==="Actif"?"green":"gold";
-    html+=`<div class="admin-card"><div class="admin-card-head"><strong>${safe(c.code)}</strong><span class="badge ${badge}">${status}</span></div><div class="admin-meta">Montant par bénéficiaire : <b>${formatMoney(c.montant_fc)} FC</b><br>Utilisations : <b>${formatMoney(used)} / ${formatMoney(max)}</b><br>Places restantes : <b>${formatMoney(Math.max(0,max-used))}</b><br>Total distribué : <b>${formatMoney(used*Number(c.montant_fc))} FC</b><br>Expiration : ${c.expiration?kinshasaDateTime(c.expiration):"Aucune"}<br>Création : ${c.cree_le?kinshasaDateTime(c.cree_le):"—"}</div></div>`;
+  if(!codes.length){
+    container.innerHTML='<div class="admin-empty">Aucun code cadeau créé.</div>';
+    return;
+  }
+  let html="";
+  for(const code of codes){
+    const {error:claimsError}=await db
+      .from("gift_code_claims")
+      .select("*")
+      .eq("gift_code_id",code.id);
+    const claimed=Number(code.used_count||0);
+    const maximum=Number(code.max_uses||0);
+    const remaining=Math.max(0,maximum-claimed);
+    const expired=code.expires_at&&new Date(code.expires_at)<=new Date();
+    let status="Actif",badge="green";
+    if(!code.is_active){status="Désactivé";badge="red";}
+    else if(expired){status="Expiré";badge="red";}
+    else if(remaining===0){status="Épuisé";badge="gold";}
+    html+=`
+      <div class="admin-card">
+        <div class="admin-card-head">
+          <strong>${safe(code.code)}</strong>
+          <span class="badge ${badge}">${status}</span>
+        </div>
+        <div class="admin-meta">
+          Montant par bénéficiaire : <b>${formatMoney(code.amount)} FC</b><br>
+          Bénéficiaires maximum : <b>${formatMoney(maximum)}</b><br>
+          Déjà réclamé : <b>${formatMoney(claimed)}</b><br>
+          Places restantes : <b>${formatMoney(remaining)}</b><br>
+          Expiration : <b>${code.expires_at?kinshasaDateTime(code.expires_at):"Aucune expiration"}</b><br>
+          Création : ${code.created_at?kinshasaDateTime(code.created_at):"—"}
+          ${claimsError?'<br><span style="color:#a33">Liste des réclamations indisponible.</span>':""}
+        </div>
+        <div class="admin-actions">
+          <button class="admin-blue" onclick="showGiftClaims('${safe(code.id)}','${safe(code.code)}')">Voir les bénéficiaires (${claimed})</button>
+        </div>
+      </div>`;
   }
   container.innerHTML=html;
 }
@@ -2663,20 +2696,16 @@ async function loadAdminMembers(){
   let activations=[];
   if(ids.length){
     const [w,a]=await Promise.all([
-      db.from("aigolci_wallets").select("user_id,balance_cdf").in("user_id",ids),
+      db.from("wallets").select("user_id,balance").in("user_id",ids),
       db.from("vip_activations").select("user_id,vip_code,status").in("user_id",ids)
     ]);
-    if(w.error){
-      container.innerHTML='<div class="admin-empty">Impossible de lire les soldes : '+safe(w.error.message)+'</div>';
-      return;
-    }
-    wallets=w.data||[];
+    if(!w.error)wallets=w.data||[];
     if(!a.error)activations=a.data||[];
   }
   adminMembersCache=profiles.map(p=>{
     const wallet=wallets.find(w=>w.user_id===p.id);
     const vip=activations.filter(a=>a.user_id===p.id&&String(a.status).toLowerCase()==="active");
-    return {...p,balance:wallet ? Number(wallet.balance_cdf) : null,activeVIP:vip.map(v=>v.vip_code)};
+    return {...p,balance:Number(wallet?.balance||0),activeVIP:vip.map(v=>v.vip_code)};
   });
   renderAdminMembers(adminMembersCache);
 }
@@ -2703,7 +2732,7 @@ function renderAdminMembers(list){
         </div>
         <div class="admin-meta">
           Téléphone : ${safe(m.phone||"Non renseigné")}<br>
-          Solde : <b>${m.balance === null ? "Portefeuille introuvable" : "CDF "+formatMoney(m.balance)}</b><br>
+          Solde : <b>CDF ${formatMoney(m.balance)}</b><br>
           VIP actif : ${safe(vip)}<br>
           Parrain : ${safe(m.referred_by||"Aucun")}<br>
           Code : ${safe(m.referral_code||"Non défini")}<br>
@@ -2711,7 +2740,6 @@ function renderAdminMembers(list){
         </div>
         <div class="admin-actions">
           <button class="admin-blue" onclick="showAdminMember('${safe(m.id)}')">Voir détails</button>
-          <button class="admin-gray" onclick="adminAdjustMemberBalance('${safe(m.id)}')">Ajuster solde</button>
           <button class="${m.is_blocked?'admin-green':'admin-red'}" onclick="adminToggleBlock('${safe(m.id)}',${!m.is_blocked})">
             ${m.is_blocked?"Débloquer":"Bloquer"}
           </button>
@@ -2736,7 +2764,7 @@ function filterAdminMembers(){
 async function adminToggleBlock(userId,blocked){
   if(!isAdmin())return toast("Accès refusé.");
   if(!confirm(blocked?"Bloquer ce membre ?":"Débloquer ce membre ?"))return;
-  const {data,error}=await db.rpc("noreva_admin_block_member",{
+  const {data,error}=await db.rpc("admin_set_member_blocked",{
     p_user_id:userId,
     p_blocked:blocked
   });
@@ -2748,31 +2776,12 @@ async function adminToggleBlock(userId,blocked){
 async function adminTogglePromoter(userId,enabled){
   if(!isAdmin())return toast("Accès refusé.");
   if(!confirm(enabled?"Désigner ce membre comme promoteur ?":"Désactiver le statut de promoteur ?"))return;
-  const {data,error}=await db.rpc("noreva_admin_set_promoter",{
+  const {data,error}=await db.rpc("admin_set_promoter",{
     p_user_id:userId,
-    p_is_promoter:enabled
+    p_enabled:enabled
   });
   if(error)return toast(error.message);
   toast(data||"Opération effectuée.");
-  await loadAdminMembers();
-}
-
-async function adminAdjustMemberBalance(userId){
-  if(!isAdmin())return toast("Accès refusé.");
-  const raw=prompt("Montant en CDF (positif pour ajouter, négatif pour retirer) :");
-  if(raw===null)return;
-  const amount=Number(raw);
-  if(!raw.trim()||!Number.isFinite(amount)||amount===0)return toast("Montant invalide.");
-  const reason=prompt("Motif de l’ajustement :");
-  if(!reason||!reason.trim())return toast("Motif obligatoire.");
-  if(!confirm("Confirmer l’ajustement de "+amount+" CDF ?"))return;
-  if(!Number.isSafeInteger(amount)||!Number.isSafeInteger(Math.abs(amount)))return toast("Saisissez un montant entier en CDF.");
-  if(reason.trim().length<3)return toast("Motif : au moins 3 caractères.");
-  const {data,error}=await db.rpc("aigolci_admin_adjust_wallet",{
-    p_member_id:userId,p_amount:Math.abs(amount),p_operation:amount>0?"credit":"debit",p_reason:reason.trim()
-  });
-  if(error)return toast(error.message);
-  toast("Nouveau solde : CDF "+formatMoney(data));
   await loadAdminMembers();
 }
 
@@ -2792,7 +2801,7 @@ async function showAdminMember(userId){
     return;
   }
   const [walletResult,vipResult,refResult]=await Promise.all([
-    db.from("aigolci_wallets").select("user_id,balance_cdf").eq("user_id",userId).maybeSingle(),
+    db.from("wallets").select("*").eq("user_id",userId).maybeSingle(),
     db.from("vip_activations")
       .select("*")
       .eq("user_id",userId)
@@ -2809,9 +2818,9 @@ async function showAdminMember(userId){
     <div class="member-detail-line"><strong>Téléphone :</strong> ${safe(p.phone)}</div>
     <div class="member-detail-line"><strong>ID :</strong> ${safe(p.id)}</div>
     <div class="member-detail-line"><strong>Rôle :</strong> ${safe(p.role)}</div>
-    <div class="member-detail-line"><strong>Solde :</strong> ${walletResult.error ? "Erreur de lecture : "+safe(walletResult.error.message) : wallet.balance_cdf == null ? "Portefeuille introuvable" : "CDF "+formatMoney(wallet.balance_cdf)}</div>
-    <div class="member-detail-line"><strong>Total dépôts :</strong> —</div>
-    <div class="member-detail-line"><strong>Total retraits :</strong> —</div>
+    <div class="member-detail-line"><strong>Solde :</strong> CDF ${formatMoney(wallet.balance)}</div>
+    <div class="member-detail-line"><strong>Total dépôts :</strong> CDF ${formatMoney(wallet.total_deposits)}</div>
+    <div class="member-detail-line"><strong>Total retraits :</strong> CDF ${formatMoney(wallet.total_withdrawals)}</div>
     <div class="member-detail-line"><strong>Code parrain :</strong> ${safe(p.referral_code)}</div>
     <div class="member-detail-line"><strong>Parrain :</strong> ${safe(ref?.full_name||"Aucun")}</div>
     <div class="member-detail-line"><strong>Téléphone parrain :</strong> ${safe(ref?.phone||"—")}</div>
@@ -3135,6 +3144,11 @@ async function saveAdminSettings(){
   if(newSettings.withdrawal.fee_percent<0||newSettings.withdrawal.fee_percent>100){
     return toast("Pourcentage de frais invalide.");
   }
+  if(!newSettings.payments.airtel.number||!newSettings.payments.airtel.holder||
+     !newSettings.payments.orange.number||!newSettings.payments.orange.holder||
+     !newSettings.payments.mpesa.number||!newSettings.payments.mpesa.holder){
+    return toast("Complétez le numéro et le nom du bénéficiaire pour chaque opérateur.");
+  }
   const entries=[
     ["platform",newSettings.platform],
     ["announcement",newSettings.announcement],
@@ -3142,9 +3156,7 @@ async function saveAdminSettings(){
     ["assistance",newSettings.assistance],
     ["withdrawal",newSettings.withdrawal]
   ];
-  const changed=entries.filter(([key,value])=>JSON.stringify(value)!==JSON.stringify(platformSettings[key]));
-  if(!changed.length)return toast("Aucune modification à enregistrer.");
-  for(const [key,value] of changed){
+  for(const [key,value] of entries){
     const {error}=await db.rpc("admin_update_setting",{
       p_key:key,
       p_value:value
@@ -3154,13 +3166,10 @@ async function saveAdminSettings(){
       return;
     }
   }
-  await loadPlatformSettings();
+  platformSettings=newSettings;
   applyPlatformSettings();
   toast("Paramètres enregistrés et publiés pour les membres.");
 }
-
-// Actualisation périodique des paramètres partagés (sans rechargement).
-setInterval(()=>{if(!document.hidden)loadPlatformSettings().catch(()=>{});},60000);
 
 /* DÉMARRAGE */
 async function init(){
