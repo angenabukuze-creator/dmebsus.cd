@@ -2477,7 +2477,7 @@ document.getElementById("adminGiftForm").addEventListener("submit",async event=>
   }
   button.disabled=true;
   button.textContent="Création en cours...";
-  const {data,error}=await db.rpc("admin_create_gift_code",{
+  const {data,error}=await db.rpc("aigolci_admin_create_gift_code",{
     p_code:code,
     p_amount:amount,
     p_max_uses:maxUses,
@@ -2514,42 +2514,21 @@ async function loadAdminGiftCodes(){
   if(!isAdmin())return;
   const container=document.getElementById("adminGiftCodesList");
   container.innerHTML='<div class="admin-empty">Chargement des statistiques...</div>';
-  const {data:codes,error}=await db.from("gift_codes").select("*").order("created_at",{ascending:false});
+  const {data,error}=await db.rpc("aigolci_admin_gift_statistics");
   if(error){container.innerHTML='<div class="admin-empty">Erreur : '+safe(error.message)+'</div>';return;}
-  if(!codes?.length){container.innerHTML='<div class="admin-empty">Aucun code cadeau créé.</div>';return;}
-  // Résumé fourni par la fonction administrateur Supabase.
-  const summary=await db.rpc("noreva_admin_gift_stats");
-  const row=Array.isArray(summary.data)?summary.data[0]:summary.data;
-  // Les détails restent calculés par code ; signaler les erreurs de lecture.
-  const stats=await Promise.all(codes.map(async code=>{
-    const r=await db.from("gift_code_claims").select("amount",{count:"exact",head:true}).eq("gift_code_id",code.id);
-    return {code,count:r.error?null:r.count,error:r.error};
-  }));
-  let html=`<div class="admin-card"><strong>Statistiques des codes cadeaux</strong><div class="admin-meta">Codes créés : ${codes.length}<br>Réclamations : ${summary.error||!row?"Indisponible":formatMoney(row.total_claims)}<br>Total distribué : ${summary.error||!row?"Indisponible":formatMoney(row.total_amount)+" FC"}${summary.error?'<br>Erreur : '+safe(summary.error.message):""}</div></div>`;
-  for(const {code,count,error} of stats){
-    const maximum=Number(code.max_uses||0);
-    const remaining=count===null?null:Math.max(0,maximum-count);
-    const expired=code.expires_at&&new Date(code.expires_at)<=new Date();
-    let status="Actif",badge="green";
-    if(!code.is_active){status="Désactivé";badge="red";}
-    else if(expired){status="Expiré";badge="red";}
-    else if(remaining===0){status="Épuisé";badge="gold";}
-    html+=`<div class="admin-card"><div class="admin-card-head"><strong>${safe(code.code)}</strong><span class="badge ${badge}">${status}</span></div>
-      <div class="admin-meta">Montant par bénéficiaire : <b>${formatMoney(code.amount)} FC</b><br>
-      Bénéficiaires maximum : <b>${formatMoney(maximum)}</b><br>
-      Réclamations : <b>${count===null?"Indisponible":formatMoney(count)}</b><br>
-      Places restantes : <b>${remaining===null?"Indisponible":formatMoney(remaining)}</b><br>
-      Total réclamé : <b>${count===null?"Indisponible":formatMoney(count*Number(code.amount))+' FC'}</b><br>
-      Expiration : ${code.expires_at?kinshasaDateTime(code.expires_at):"Aucune expiration"}<br>
-      Création : ${code.created_at?kinshasaDateTime(code.created_at):"—"}
-      ${error?'<br>Erreur de lecture des réclamations : '+safe(error.message):""}</div>
-      <div class="admin-actions"><button class="admin-blue" data-gift-id="${safe(code.id)}">Voir les bénéficiaires</button></div></div>`;
+  const codes=data||[];
+  if(!codes.length){container.innerHTML='<div class="admin-empty">Aucun code cadeau créé.</div>';return;}
+  const total=codes.reduce((n,c)=>n+Number(c.utilisations||0),0);
+  const amount=codes.reduce((n,c)=>n+Number(c.utilisations||0)*Number(c.montant_fc||0),0);
+  let html=`<div class="admin-card"><strong>Statistiques des codes cadeaux</strong><div class="admin-meta">Codes créés : ${codes.length}<br>Réclamations : ${formatMoney(total)}<br>Total distribué : ${formatMoney(amount)} FC</div></div>`;
+  for(const c of codes){
+    const used=Number(c.utilisations||0), max=Number(c.limite_utilisations||0);
+    const expired=c.expiration&&new Date(c.expiration)<=new Date();
+    const status=!c.actif?"Désactivé":expired?"Expiré":used>=max?"Épuisé":"Actif";
+    const badge=status==="Actif"?"green":"gold";
+    html+=`<div class="admin-card"><div class="admin-card-head"><strong>${safe(c.code)}</strong><span class="badge ${badge}">${status}</span></div><div class="admin-meta">Montant par bénéficiaire : <b>${formatMoney(c.montant_fc)} FC</b><br>Utilisations : <b>${formatMoney(used)} / ${formatMoney(max)}</b><br>Places restantes : <b>${formatMoney(Math.max(0,max-used))}</b><br>Total distribué : <b>${formatMoney(used*Number(c.montant_fc))} FC</b><br>Expiration : ${c.expiration?kinshasaDateTime(c.expiration):"Aucune"}<br>Création : ${c.cree_le?kinshasaDateTime(c.cree_le):"—"}</div></div>`;
   }
   container.innerHTML=html;
-  container.querySelectorAll("[data-gift-id]").forEach(btn=>btn.addEventListener("click",()=>{
-    const code=codes.find(c=>String(c.id)===btn.dataset.giftId);
-    if(code)showGiftClaims(code.id,code.code);
-  }));
 }
 
 async function showGiftClaims(giftId,code){
@@ -2688,7 +2667,7 @@ async function loadAdminMembers(){
   let activations=[];
   if(ids.length){
     const [w,a]=await Promise.all([
-      db.from("wallets").select("user_id,balance").in("user_id",ids),
+      db.from("aigolci_wallets").select("user_id,balance_cdf").in("user_id",ids),
       db.from("vip_activations").select("user_id,vip_code,status").in("user_id",ids)
     ]);
     if(!w.error)wallets=w.data||[];
@@ -2697,7 +2676,7 @@ async function loadAdminMembers(){
   adminMembersCache=profiles.map(p=>{
     const wallet=wallets.find(w=>w.user_id===p.id);
     const vip=activations.filter(a=>a.user_id===p.id&&String(a.status).toLowerCase()==="active");
-    return {...p,balance:Number(wallet?.balance||0),activeVIP:vip.map(v=>v.vip_code)};
+    return {...p,balance:Number(wallet?.balance_cdf||0),activeVIP:vip.map(v=>v.vip_code)};
   });
   renderAdminMembers(adminMembersCache);
 }
@@ -2787,8 +2766,10 @@ async function adminAdjustMemberBalance(userId){
   const reason=prompt("Motif de l’ajustement :");
   if(!reason||!reason.trim())return toast("Motif obligatoire.");
   if(!confirm("Confirmer l’ajustement de "+amount+" CDF ?"))return;
-  const {data,error}=await db.rpc("noreva_admin_adjust_balance",{
-    p_user_id:userId,p_amount:amount,p_reason:reason.trim()
+  if(!Number.isSafeInteger(amount)||!Number.isSafeInteger(Math.abs(amount)))return toast("Saisissez un montant entier en CDF.");
+  if(reason.trim().length<3)return toast("Motif : au moins 3 caractères.");
+  const {data,error}=await db.rpc("aigolci_admin_adjust_wallet",{
+    p_member_id:userId,p_amount:Math.abs(amount),p_operation:amount>0?"credit":"debit",p_reason:reason.trim()
   });
   if(error)return toast(error.message);
   toast("Nouveau solde : CDF "+formatMoney(data));
