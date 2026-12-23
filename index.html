@@ -150,6 +150,13 @@ label{font-size:14px;font-weight:bold}
 .service-row strong{font-size:15px;flex:1}
 .service-row .arrow{color:#888;font-size:21px}
 
+/* ACTIONS ACCUEIL ET ASSISTANCE */
+.home-community-actions{display:grid;gap:9px;margin:12px 14px}
+.home-action{display:flex;align-items:center;gap:12px;padding:13px 15px;border-radius:12px;text-decoration:none;color:#211b10;font-weight:800;background:#fff;border:1px solid #ead9a7;box-shadow:0 3px 10px #00000008}
+.home-action i{font-size:22px;width:30px;text-align:center}.home-action span{flex:1;font-size:13px}.home-action b{font-size:20px;color:#8b6817}.home-action.download i{color:#168b42}.home-action.whatsapp i{color:#13a85b}.home-action.telegram i{color:#229ed9}.home-action.link-unavailable{opacity:.65}
+.customer-care-card{display:flex;gap:13px;align-items:center;background:linear-gradient(135deg,#fff9e9,#fff);border:1px solid #ead8a4;border-radius:15px;padding:13px;margin:15px 0;box-shadow:0 5px 16px #0000000a}
+.customer-care-portrait{width:104px;height:118px;flex:0 0 104px;border-radius:12px;overflow:hidden;background:#ead7b0}.customer-care-portrait svg{width:100%;height:100%;display:block}.customer-care-copy{min-width:0}.customer-care-tag{font-size:9px;letter-spacing:1px;font-weight:900;color:#97701b}.customer-care-copy h3{font-size:16px;margin:5px 0;color:#282116}.customer-care-copy p{font-size:11px;line-height:1.45;color:#6d6555;margin:0 0 9px}.customer-care-copy .gold-btn{font-size:11px;padding:9px 11px}
+
 /* PAIEMENTS */
 .payment-box{padding:16px;background:#fff8e5;border:1px solid #f1d98c;border-radius:14px;margin:14px 0 18px}
 .payment-title{font-weight:bold;color:#604500;margin-bottom:10px;font-size:16px}
@@ -466,6 +473,7 @@ label{font-size:12px}
   .service-row strong{font-size:11px}
   .service-icon{width:36px;height:36px}
   .team-cover{height:135px}
+  .customer-care-card{gap:9px;padding:10px}.customer-care-portrait{width:84px;height:105px;flex-basis:84px}.customer-care-copy h3{font-size:14px}.customer-care-copy p{font-size:10px}
   .salary-table{font-size:9px}
   .operator-card{gap:7px;padding:9px}
   .operator-logo{width:36px;height:36px}
@@ -535,6 +543,12 @@ label{font-size:12px}
     <h2>Bienvenue chez <span class="brand-name">NOREVA LIFE</span></h2>
     <p>Découvrez notre univers de beauté : huiles de beauté, savons, crèmes et soins cosmétiques.</p>
     <button class="gold-btn" onclick="openPage('shopPage')">Découvrir le marché</button>
+  </div>
+
+  <div class="home-community-actions">
+    <a class="home-action download" id="homeDownloadButton" href="#" onclick="return openPlatformLink('download_apk')"><i class="fa-brands fa-android"></i><span>Télécharger l’application</span><b>›</b></a>
+    <a class="home-action whatsapp" id="homeWhatsAppButton" href="#" onclick="return openPlatformLink('whatsapp')"><i class="fa-brands fa-whatsapp"></i><span>Groupe WhatsApp</span><b>›</b></a>
+    <a class="home-action telegram" id="homeTelegramButton" href="#" onclick="return openPlatformLink('telegram')"><i class="fa-brands fa-telegram"></i><span>Groupe Telegram</span><b>›</b></a>
   </div>
 
   <div class="announcement">
@@ -639,19 +653,19 @@ label{font-size:12px}
 
   <div class="commission-row">
     <div class="level">LV1</div>
-    <div><div class="percent">28%</div><small>Commission</small></div>
+    <div><div class="percent" id="teamRate1">28%</div><small>Commission</small></div>
     <div><strong id="lv1Members">0</strong><small>Membres</small></div>
     <div><strong id="lv1Reward">CDF 0</strong><small>Récompense</small></div>
   </div>
   <div class="commission-row">
     <div class="level">LV2</div>
-    <div><div class="percent">2%</div><small>Commission</small></div>
+    <div><div class="percent" id="teamRate2">2%</div><small>Commission</small></div>
     <div><strong id="lv2Members">0</strong><small>Membres</small></div>
     <div><strong id="lv2Reward">CDF 0</strong><small>Récompense</small></div>
   </div>
   <div class="commission-row">
     <div class="level">LV3</div>
-    <div><div class="percent">1%</div><small>Commission</small></div>
+    <div><div class="percent" id="teamRate3">1%</div><small>Commission</small></div>
     <div><strong id="lv3Members">0</strong><small>Membres</small></div>
     <div><strong id="lv3Reward">CDF 0</strong><small>Récompense</small></div>
   </div>
@@ -708,9 +722,25 @@ label{font-size:12px}
       <div class="service-icon" style="background:#c28b00"><i class="fa-solid fa-gift"></i></div>
       <strong>Salaires hebdomadaires</strong><span class="arrow">›</span>
     </div>
-    <div class="service-row" onclick="showSupport()">
-      <div class="service-icon" style="background:#08c653"><i class="fa-solid fa-headset"></i></div>
-      <strong>Service client</strong><span class="arrow">›</span>
+    <div class="customer-care-card">
+      <div class="customer-care-portrait" aria-label="Portrait illustré du conseiller clientèle">
+        <svg viewBox="0 0 160 180" role="img" aria-hidden="true">
+          <defs><linearGradient id="portraitBg" x2="1" y2="1"><stop stop-color="#f8e8c6"/><stop offset="1" stop-color="#c8a66c"/></linearGradient></defs>
+          <rect width="160" height="180" rx="18" fill="url(#portraitBg)"/>
+          <path d="M23 180c4-39 25-59 57-59s53 20 57 59" fill="#263746"/>
+          <path d="M58 115h44v27H58z" fill="#e5b28b"/>
+          <ellipse cx="80" cy="78" rx="34" ry="43" fill="#f0c7a4"/>
+          <path d="M46 74c-3-31 12-49 35-49 25 0 39 17 34 50-8-8-15-19-18-29-12 12-29 20-51 20z" fill="#47352b"/>
+          <path d="M39 55c9-23 25-35 47-35 23 0 39 11 45 34-27-8-64-8-92 1z" fill="#26313b"/>
+          <path d="M34 54c27-14 67-17 93-1l-4 9c-27-10-58-9-85 2z" fill="#17232d"/>
+          <path d="M67 91c8 6 18 6 26 0" fill="none" stroke="#8c5140" stroke-width="3" stroke-linecap="round"/>
+          <path d="M63 73h10m14 0h10" stroke="#49372f" stroke-width="3" stroke-linecap="round"/>
+          <path d="M70 106c7 7 14 7 21 0" fill="none" stroke="#80513f" stroke-width="3" stroke-linecap="round"/>
+          <path d="M54 128l26 18 26-18" fill="#f4f1e9"/>
+          <path d="M80 146l-10 34h20z" fill="#c49b57"/>
+        </svg>
+      </div>
+      <div class="customer-care-copy"><span class="customer-care-tag">ASSISTANCE NOREVA LIFE</span><h3>Conseiller clientèle</h3><p>Notre équipe est disponible pour vous accompagner et répondre à vos questions.</p><button class="gold-btn" onclick="showSupport()"><i class="fa-solid fa-headset"></i> Contacter l’assistance</button></div>
     </div>
     <div class="service-row" onclick="showPasswordChange()">
       <div class="service-icon" style="background:#dedee3;color:#222"><i class="fa-solid fa-key"></i></div>
@@ -942,7 +972,9 @@ label{font-size:12px}
       </div>
 
       <div class="settings-block">
-        <h4>Service client et assistance</h4>
+        <h4>Liens publics de NOREVA LIFE</h4>
+        <label>Lien de téléchargement de l’application APK</label>
+        <input id="settingDownloadApk" type="url" placeholder="https://.../noreva-life.apk">
         <label>Lien du groupe WhatsApp</label>
         <input id="settingWhatsApp" type="url" placeholder="https://chat.whatsapp.com/...">
         <label>Lien du groupe Telegram assistance</label>
@@ -959,7 +991,17 @@ label{font-size:12px}
         <input id="settingWithdrawalFee" type="number" min="0" max="100" step="0.01">
       </div>
 
-      <button class="gold-btn primary-full" onclick="saveAdminSettings()"><i class="fa-solid fa-floppy-disk"></i> Enregistrer les paramètres</button>
+      <div class="settings-block">
+        <h4>Pourcentages de parrainage</h4>
+        <p class="small-help">Ces taux s’appliquent aux nouvelles commissions uniquement. Les anciennes commissions restent inchangées et les membres voient les nouveaux taux publiés.</p>
+        <div class="admin-form-grid">
+          <div><label>Niveau 1 (%)</label><input id="settingReferral1" type="number" min="0" max="100" step="0.01" value="28"></div>
+          <div><label>Niveau 2 (%)</label><input id="settingReferral2" type="number" min="0" max="100" step="0.01" value="2"></div>
+          <div><label>Niveau 3 (%)</label><input id="settingReferral3" type="number" min="0" max="100" step="0.01" value="1"></div>
+        </div>
+        <button class="gold-btn primary-full" onclick="saveAdminReferralRates()"><i class="fa-solid fa-bullhorn"></i> Publier les nouveaux pourcentages</button>
+      </div>
+      <button class="gold-btn primary-full" onclick="saveAdminSettings()"><i class="fa-solid fa-floppy-disk"></i> Enregistrer les autres paramètres</button>
     </div>
   </div>
 
@@ -1074,7 +1116,8 @@ const DEFAULT_SETTINGS = {
   assistance:{
     whatsapp:"https://chat.whatsapp.com/JAEnt1ENYkb6FCcMrchVKB?s=cl&p=a&iam=2",
     telegram:"https://t.me/+pykKTZJJPqH85NDNk",
-    channel:"https://t.me/norevalife"
+    channel:"https://t.me/norevalife",
+    download_apk:""
   },
   announcement:{message:"Bienvenue chez NOREVA LIFE — Découvrez le marché et nos offres."}
 };
@@ -1818,6 +1861,7 @@ function applyPlatformSettings(){
     "Minimum : "+formatMoney(w.minimum_fc)+" CDF — Frais : "+Number(w.fee_percent)+" %";
   document.getElementById("withdrawAmount").min=Number(w.minimum_fc||5000);
   renderPaymentMethods();
+  updateHomeCommunityLinks();
 }
 
 async function loadPlatformSettings(){
@@ -1834,7 +1878,54 @@ async function loadPlatformSettings(){
       platformSettings[row.setting_key]=row.setting_value||platformSettings[row.setting_key];
     }
   });
+  platformSettings.assistance={...DEFAULT_SETTINGS.assistance,...(platformSettings.assistance||{})};
   applyPlatformSettings();
+  loadReferralRates();
+}
+
+/* LIENS PUBLICS DE LA PLATEFORME */
+function openPlatformLink(key){
+  const a=platformSettings.assistance||DEFAULT_SETTINGS.assistance;
+  const url=key==="download_apk"?a.download_apk:a[key];
+  if(!url){toast(key==="download_apk"?"Le lien APK n’est pas encore configuré par l’administration.":"Ce lien n’est pas encore configuré.");return false;}
+  try{const parsed=new URL(url);if(!["https:","http:"].includes(parsed.protocol))throw new Error("Lien invalide");window.open(parsed.href,"_blank","noopener,noreferrer");}
+  catch(e){toast("Le lien enregistré est invalide.");}
+  return false;
+}
+function updateHomeCommunityLinks(){
+  const a=platformSettings.assistance||DEFAULT_SETTINGS.assistance;
+  const configs=[["homeDownloadButton",a.download_apk],["homeWhatsAppButton",a.whatsapp],["homeTelegramButton",a.telegram]];
+  configs.forEach(([id,url])=>{const el=document.getElementById(id);if(el){el.classList.toggle("link-unavailable",!url);el.setAttribute("aria-disabled",url?"false":"true");}});
+}
+
+/* TAUX DE PARRAINAGE DYNAMIQUES */
+let currentReferralRates={level1:28,level2:2,level3:1};
+function renderReferralRates(){
+  [1,2,3].forEach(n=>{const el=document.getElementById("teamRate"+n);if(el)el.textContent=Number(currentReferralRates["level"+n]||0)+"%";});
+}
+async function loadReferralRates(){
+  const {data,error}=await db.rpc("get_referral_rates");
+  if(error){console.warn("Taux de parrainage non chargés :",error.message);renderReferralRates();return;}
+  const value=Array.isArray(data)?data[0]:data;
+  if(value){currentReferralRates={level1:Number(value.level1??28),level2:Number(value.level2??2),level3:Number(value.level3??1)};}
+  renderReferralRates();
+}
+async function loadAdminReferralRates(){
+  if(!isAdmin())return;
+  await loadReferralRates();
+  const ids=[[1,"settingReferral1"],[2,"settingReferral2"],[3,"settingReferral3"]];
+  ids.forEach(([n,id])=>{const el=document.getElementById(id);if(el)el.value=currentReferralRates["level"+n];});
+}
+async function saveAdminReferralRates(){
+  if(!isAdmin())return toast("Accès réservé au super administrateur.");
+  const l1=Number(document.getElementById("settingReferral1").value);
+  const l2=Number(document.getElementById("settingReferral2").value);
+  const l3=Number(document.getElementById("settingReferral3").value);
+  if([l1,l2,l3].some(v=>!Number.isFinite(v)||v<0||v>100)||l1+l2+l3>100)return toast("Taux invalides : chaque taux doit être entre 0 et 100 % et le total ne peut dépasser 100 %.");
+  const {data,error}=await db.rpc("admin_update_referral_rates",{p_level1:l1,p_level2:l2,p_level3:l3});
+  if(error)return toast("Erreur : "+error.message);
+  currentReferralRates={level1:l1,level2:l2,level3:l3};renderReferralRates();
+  toast(data||"Nouveaux taux publiés aux membres. Les anciennes commissions ne changent pas.");
 }
 
 /* SERVICE CLIENT */
@@ -2742,9 +2833,31 @@ function renderAdminMembers(list){
           <button class="admin-gold" onclick="adminTogglePromoter('${safe(m.id)}',${!m.is_promoter})">
             ${m.is_promoter?"Désactiver promoteur":"Choisir promoteur"}
           </button>
+          <button class="admin-gold" onclick="adminAdjustMemberBalance('${safe(m.id)}')">Modifier le solde</button>
+          <button class="admin-blue" onclick="adminManageMemberVIP('${safe(m.id)}')">Gérer le VIP</button>
         </div>
       </div>`;
   }).join("");
+}
+
+async function adminAdjustMemberBalance(userId){
+  if(!isAdmin())return toast("Accès refusé.");
+  const member=adminMembersCache.find(x=>x.id===userId);if(!member)return toast("Membre introuvable.");
+  document.getElementById("modalTitle").textContent="Modifier le solde — "+(member.full_name||"Membre");
+  document.getElementById("modalContent").innerHTML=`<form id="adminBalanceForm"><p class="small-help">Solde actuel : <b>CDF ${formatMoney(member.balance)}</b></p><label>Opération</label><select id="adminBalanceOperation"><option value="add">Augmenter le solde</option><option value="subtract">Diminuer le solde</option></select><label>Montant en FC</label><input id="adminBalanceAmount" type="number" min="1" step="0.01" required><label>Motif obligatoire</label><input id="adminBalanceReason" maxlength="180" required placeholder="Ex. correction administrative"><button class="gold-btn primary-full">Confirmer l’ajustement</button></form>`;
+  document.getElementById("detailsModal").classList.add("show");
+  document.getElementById("adminBalanceForm").addEventListener("submit",async e=>{e.preventDefault();const amount=Number(document.getElementById("adminBalanceAmount").value);const operation=document.getElementById("adminBalanceOperation").value;const reason=document.getElementById("adminBalanceReason").value.trim();if(!(amount>0)||!reason)return toast("Montant et motif obligatoires.");if(operation==="subtract"&&amount>member.balance)return toast("Le montant dépasse le solde actuel.");if(!confirm("Confirmer cet ajustement du portefeuille ?"))return;const {data,error}=await db.rpc("admin_adjust_member_balance",{p_user_id:userId,p_amount:amount,p_operation:operation,p_reason:reason});if(error)return toast(error.message);closeModal();toast(data||"Solde mis à jour.");await loadAdminMembers();await loadAdminOverview();});
+}
+async function adminManageMemberVIP(userId){
+  if(!isAdmin())return toast("Accès refusé.");
+  const member=adminMembersCache.find(x=>x.id===userId);if(!member)return toast("Membre introuvable.");
+  const {data:products,error}=await db.from("vip_products").select("id,vip_code,name,price_fc,daily_income_fc,duration_days,is_active").eq("is_active",true).order("price_fc");
+  if(error)return toast("Impossible de charger les VIP : "+error.message);
+  document.getElementById("modalTitle").textContent="Gestion VIP — "+(member.full_name||"Membre");
+  document.getElementById("modalContent").innerHTML=`<p class="small-help">VIP actuellement actif : <b>${safe(member.activeVIP?.join(", ")||"Aucun")}</b></p><form id="adminMemberVipForm"><label>Attribuer / remplacer le VIP</label><select id="adminMemberVipChoice"><option value="">Choisir un produit VIP</option>${(products||[]).map(v=>`<option value="${safe(v.id)}">${safe(v.vip_code)} — ${safe(v.name||"")} · ${formatMoney(v.price_fc)} FC</option>`).join("")}</select><button class="gold-btn primary-full">Attribuer ce VIP</button></form><hr class="admin-separator"><button class="dark-btn primary-full" id="adminRemoveMemberVip">Retirer le VIP actif</button><p class="small-help">L’attribution administrative n’effectue aucun débit du portefeuille du membre. Les gains quotidiens commenceront selon le calendrier d’activation prévu par la base.</p>`;
+  document.getElementById("detailsModal").classList.add("show");
+  document.getElementById("adminMemberVipForm").addEventListener("submit",async e=>{e.preventDefault();const vipId=document.getElementById("adminMemberVipChoice").value;if(!vipId)return toast("Choisissez un VIP.");if(!confirm("Attribuer ce VIP au membre ?"))return;const {data,error}=await db.rpc("admin_assign_member_vip",{p_user_id:userId,p_vip_product_id:vipId});if(error)return toast(error.message);closeModal();toast(data||"VIP attribué.");await loadAdminMembers();});
+  document.getElementById("adminRemoveMemberVip").addEventListener("click",async()=>{if(!confirm("Retirer le VIP actif de ce membre ?"))return;const {data,error}=await db.rpc("admin_remove_member_vip",{p_user_id:userId});if(error)return toast(error.message);closeModal();toast(data||"VIP retiré.");await loadAdminMembers();});
 }
 
 function filterAdminMembers(){
@@ -3102,7 +3215,9 @@ function fillAdminSettings(){
   document.getElementById("settingWhatsApp").value=assistance.whatsapp||"";
   document.getElementById("settingTelegram").value=assistance.telegram||"";
   document.getElementById("settingTelegramChannel").value=assistance.channel||"";
+  document.getElementById("settingDownloadApk").value=assistance.download_apk||"";
   document.getElementById("settingMinWithdrawal").value=withdrawal.minimum_fc||5000;
+  loadAdminReferralRates();
   document.getElementById("settingWithdrawalFee").value=withdrawal.fee_percent??20;
 }
 
@@ -3128,7 +3243,8 @@ async function saveAdminSettings(){
     assistance:{
       whatsapp:document.getElementById("settingWhatsApp").value.trim(),
       telegram:document.getElementById("settingTelegram").value.trim(),
-      channel:document.getElementById("settingTelegramChannel").value.trim()
+      channel:document.getElementById("settingTelegramChannel").value.trim(),
+      download_apk:document.getElementById("settingDownloadApk").value.trim()
     },
     withdrawal:{
       minimum_fc:Number(document.getElementById("settingMinWithdrawal").value),
